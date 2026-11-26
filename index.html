@@ -72,6 +72,14 @@
             -webkit-user-drag: none;
         }
 
+        /* Allow text selection inside password input */
+        input {
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            user-select: text;
+        }
+
         /* Remove default black focus outline rings */
         button:focus, a:focus, button:focus-visible, a:focus-visible, [tabindex]:focus {
             outline: none !important;
@@ -226,6 +234,16 @@
             100% { background-position: -200% 0; }
         }
 
+        /* Shake animation for wrong password */
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shakeError 0.35s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        }
+
         /* Respect reduced motion preference */
         @media (prefers-reduced-motion: reduce) {
             *, ::before, ::after {
@@ -238,6 +256,66 @@
     </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col antialiased relative no-select">
+
+    <!-- ================= PASSWORD LOCK OVERLAY ================= -->
+    <div id="password-gate" class="fixed inset-0 z-[100] bg-linen-100 flex items-center justify-center p-4 transition-opacity duration-300">
+        <!-- Checking lock file status state -->
+        <div id="gate-loading" class="text-center space-y-3">
+            <div class="w-10 h-10 rounded-2xl bg-white shadow-sm mx-auto flex items-center justify-center text-charcoal-900 animate-pulse">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
+                    <path d="M6.5 6H20"/>
+                </svg>
+            </div>
+            <p class="text-xs font-medium text-zinc-500">Loading Story Book...</p>
+        </div>
+
+        <!-- Password entry card (shown when lock.txt says "yes") -->
+        <div id="gate-card" class="hidden w-full max-w-sm bg-white rounded-3xl p-7 sm:p-8 shadow-xl border border-linen-300 text-center space-y-6">
+            <div class="space-y-2">
+                <div class="w-12 h-12 rounded-2xl bg-linen-100 text-charcoal-900 mx-auto flex items-center justify-center shadow-sm">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                </div>
+                <h1 class="font-serif text-3xl font-semibold text-charcoal-900 tracking-tight">Story Book</h1>
+                <p class="text-xs text-zinc-500">Enter the password to view this album.</p>
+            </div>
+
+            <form id="password-form" onsubmit="handlePasswordSubmit(event)" class="space-y-4">
+                <div class="space-y-1.5 text-left">
+                    <label for="album-password-input" class="sr-only">Password</label>
+                    <div class="relative">
+                        <input 
+                            id="album-password-input" 
+                            type="password" 
+                            autocomplete="current-password"
+                            placeholder="Enter password..." 
+                            class="w-full px-4 py-3 pr-11 rounded-2xl bg-linen-100 text-charcoal-900 placeholder-zinc-400 text-sm font-medium border border-linen-300 focus:border-charcoal-900 focus:bg-white transition-colors"
+                            required>
+                        <button 
+                            type="button" 
+                            onclick="togglePasswordVisibility()" 
+                            aria-label="Toggle password visibility"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-zinc-400 hover:text-charcoal-900 transition-colors">
+                            <svg id="eye-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <p id="password-error" class="hidden text-xs text-red-600 font-medium pl-1">Incorrect password. Please try again.</p>
+                </div>
+
+                <button 
+                    type="submit" 
+                    class="w-full py-3 px-4 rounded-2xl bg-charcoal-900 hover:bg-charcoal-800 active:scale-[0.99] text-white text-sm font-semibold shadow-sm transition-all">
+                    Unlock Album
+                </button>
+            </form>
+        </div>
+    </div>
 
     <!-- ================= NAVIGATION HEADER ================= -->
     <header class="bg-linen-100/80 sticky top-0 z-30 backdrop-blur-md">
@@ -444,19 +522,11 @@
                 imageUrl: 'images/494BED44-056B-4EE6-B651-1D6655CEC766.JPG'
             },
             {
-                id: 'mem-3',
-                title: 'Sunday Morning Breakfast',
-                date: 'October 2024',
-                category: 'Everyday',
-                description: 'Slow Sunday morning at home with coffee, eggs, and toast.',
-                imageUrl: 'https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=1600&q=80'
-            },
-            {
                 id: 'mem-4',
-                title: 'Lanterns & Evening Streets',
+                title: 'Inside a Traditional Japanese House',
                 date: 'September 2026',
                 category: 'Japan',
-                description: 'Walking down the wooden streets at dusk just as the lanterns lit up.',
+                description: 'Sitting together on the tatami floor inside a traditional wooden house in Japan.',
                 imageUrl: 'images/754EEA62-81C9-4868-8B02-D23D16EBCF50.JPG'
             },
             {
@@ -470,25 +540,25 @@
             {
                 id: 'mem-6',
                 title: 'Birthday Cake & Smiles',
-                date: 'May 2024',
+                date: 'March 14, 2019',
                 category: 'Birthday',
                 description: 'Cutting the birthday cake with everyone in the room.',
                 imageUrl: 'images/DSC_8253.JPG'
             },
             {
                 id: 'mem-7',
-                title: 'Temple Grounds & Gardens',
+                title: 'Lookout Near Mount Fuji',
                 date: 'September 2026',
                 category: 'Japan',
-                description: 'A quiet walk through the temple gardens in Japan.',
+                description: 'Looking out over the valley from a high lookout point near Mount Fuji.',
                 imageUrl: 'images/C90E24E9-2677-422E-A8B7-8F1641F22481.JPG'
             },
             {
                 id: 'mem-8',
-                title: 'Golden Hour by the Coast',
-                date: 'January 2025',
+                title: 'With Grandpa as a Newborn',
+                date: 'March 2012',
                 category: 'Special Moments',
-                description: 'Down by the water late in the afternoon as the sun started to go down.',
+                description: 'My grandpa holding me right after I was born.',
                 imageUrl: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80'
             },
             {
@@ -501,10 +571,10 @@
             },
             {
                 id: 'mem-10',
-                title: 'City Lights & Skyline View',
+                title: 'Narusawa Ice Cave Entrance',
                 date: 'September 2026',
                 category: 'Japan',
-                description: 'Looking out over the city lights at night after a full day of walking around.',
+                description: 'Standing right outside the entrance of the Narusawa Ice Cave before heading down the stairs inside.',
                 imageUrl: 'images/FA08CF9C-A8C3-4AEA-AD39-E974743840B8.JPG'
             },
             {
@@ -834,9 +904,84 @@
             }
         }, { passive: true });
 
-        // Initialize Gallery on Page Load
+        // ================= GITHUB PAGES TXT LOCK CHECK =================
+        // Checks 'lock.txt' in the main/root path of your GitHub Pages site.
+        // If 'lock.txt' contains "yes", the password gate is shown.
+        const LOCK_TXT_PATH = './lock.txt';
+        const ALBUM_PASSWORD = 'securestory6769book';
+
+        async function checkLockFile() {
+            const gate = document.getElementById('password-gate');
+            const loadingEl = document.getElementById('gate-loading');
+            const cardEl = document.getElementById('gate-card');
+            const inputEl = document.getElementById('album-password-input');
+
+            try {
+                // Append timestamp query to prevent browser caching of lock.txt
+                const response = await fetch(`${LOCK_TXT_PATH}?t=${Date.now()}`, { cache: 'no-store' });
+
+                if (!response.ok) {
+                    // If lock.txt doesn't exist, unlock automatically
+                    unlockAlbum();
+                    return;
+                }
+
+                const text = (await response.text()).trim().toLowerCase();
+
+                if (text === 'yes') {
+                    // Show password screen
+                    document.body.style.overflow = 'hidden';
+                    loadingEl.classList.add('hidden');
+                    cardEl.classList.remove('hidden');
+                    setTimeout(() => inputEl && inputEl.focus(), 50);
+                } else {
+                    // Any value other than "yes" (e.g. "no" or empty) unlocks directly
+                    unlockAlbum();
+                }
+            } catch (err) {
+                // Fallback if opened locally without a server
+                unlockAlbum();
+            }
+        }
+
+        function handlePasswordSubmit(e) {
+            e.preventDefault();
+            const inputEl = document.getElementById('album-password-input');
+            const errorEl = document.getElementById('password-error');
+            const cardEl = document.getElementById('gate-card');
+
+            if (inputEl.value === ALBUM_PASSWORD) {
+                errorEl.classList.add('hidden');
+                unlockAlbum();
+            } else {
+                errorEl.classList.remove('hidden');
+                cardEl.classList.remove('animate-shake');
+                void cardEl.offsetWidth;
+                cardEl.classList.add('animate-shake');
+                inputEl.value = '';
+                inputEl.focus();
+            }
+        }
+
+        function togglePasswordVisibility() {
+            const inputEl = document.getElementById('album-password-input');
+            inputEl.type = inputEl.type === 'password' ? 'text' : 'password';
+        }
+
+        function unlockAlbum() {
+            const gate = document.getElementById('password-gate');
+            if (!gate) return;
+            document.body.style.overflow = '';
+            gate.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                gate.classList.add('hidden');
+            }, 300);
+        }
+
+        // Initialize Gallery & Lock Check on Page Load
         window.addEventListener('DOMContentLoaded', () => {
             renderGallery();
+            checkLockFile();
         });
     </script>
 </body>

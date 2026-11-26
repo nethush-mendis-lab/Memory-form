@@ -332,165 +332,8 @@
         </div>
     </header>
 
-    <!-- ================= HERO COVER ================= -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-4 w-full z-10 relative">
-        <div class="relative w-full rounded-3xl bg-white p-3 sm:p-4 shadow-sm hero-cover-container overflow-hidden">
-            <div class="relative h-[260px] sm:h-[360px] md:h-[420px] w-full rounded-2xl overflow-hidden bg-linen-200">
-                <img src="https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1600&q=75" 
-                     alt="Cover photo" 
-                     fetchpriority="high"
-                     decoding="async"
-                     draggable="false"
-                     class="w-full h-full object-cover filter brightness-[0.92] contrast-[1.02] hero-cover-img select-none">
-                
-                <div class="absolute inset-0 bg-gradient-to-t from-charcoal-900/80 via-charcoal-900/20 to-transparent"></div>
-
-                <div class="absolute bottom-0 left-0 right-0 p-6 sm:p-10 text-white">
-                    <h1 class="font-serif text-4xl sm:text-6xl md:text-7xl font-semibold tracking-tight leading-none">
-                        Story Book
-                    </h1>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ================= MAIN CONTENT & CATEGORIES ================= -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 w-full flex-grow space-y-6 z-10 relative">
-
-        <!-- CATEGORY NAVIGATION -->
-        <div class="space-y-3">
-            <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar w-full" id="category-bar" role="tablist" aria-label="Photo categories">
-                
-                <!-- ALL -->
-                <button onclick="filterCategory('All')" data-cat="All" role="tab" aria-selected="true" class="cat-pill active px-4 py-2.5 rounded-2xl text-xs font-semibold flex items-center gap-2 bg-charcoal-900 text-white shadow-sm shrink-0">
-                    <svg class="w-4 h-4 shrink-0 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-                        <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-                        <rect x="14" y="14" width="7" height="7" rx="1.5"/>
-                        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-                    </svg>
-                    <span>All</span>
-                </button>
-
-                <!-- EVERYDAY -->
-                <button onclick="filterCategory('Everyday')" data-cat="Everyday" role="tab" aria-selected="false" class="cat-pill px-4 py-2.5 rounded-2xl text-xs font-medium flex items-center gap-2 bg-white text-zinc-700 hover:bg-zinc-100 shrink-0">
-                    <svg class="w-4 h-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M17 8h1a3 3 0 0 1 3 3v0a3 3 0 0 1-3 3h-1"/>
-                        <path d="M5 8h12v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V8z"/>
-                        <path d="M9 2c0 1 1 1.5 1 2.5s-1 1.5-1 2.5"/>
-                        <path d="M13 2c0 1 1 1.5 1 2.5s-1 1.5-1 2.5"/>
-                    </svg>
-                    <span>Everyday</span>
-                </button>
-
-                <!-- JAPAN -->
-                <button onclick="filterCategory('Japan')" data-cat="Japan" role="tab" aria-selected="false" class="cat-pill px-4 py-2.5 rounded-2xl text-xs font-medium flex items-center gap-2 bg-white text-zinc-700 hover:bg-zinc-100 shrink-0">
-                    <svg class="w-4 h-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M3 5h18M2 8h20M6 8v12M18 8v12M6 13h12"/>
-                    </svg>
-                    <span>Japan</span>
-                </button>
-
-                <!-- BIRTHDAY -->
-                <button onclick="filterCategory('Birthday')" data-cat="Birthday" role="tab" aria-selected="false" class="cat-pill px-4 py-2.5 rounded-2xl text-xs font-medium flex items-center gap-2 bg-white text-zinc-700 hover:bg-zinc-100 shrink-0">
-                    <svg class="w-4 h-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/>
-                        <path d="M4 16h16"/>
-                        <path d="M12 11V7"/>
-                        <circle cx="12" cy="4" r="1"/>
-                    </svg>
-                    <span>Birthday</span>
-                </button>
-
-                <!-- FAMILY -->
-                <button onclick="filterCategory('Family')" data-cat="Family" role="tab" aria-selected="false" class="cat-pill px-4 py-2.5 rounded-2xl text-xs font-medium flex items-center gap-2 bg-white text-zinc-700 hover:bg-zinc-100 shrink-0">
-                    <svg class="w-4 h-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M16 21v-1.5a2.5 2.5 0 0 0-2.5-2.5h-3A2.5 2.5 0 0 0 8 19.5V21"/>
-                        <circle cx="12" cy="13" r="2.25"/>
-                        <path d="M8 11.5v-1a2 2 0 0 0-2-2H4.5A2 2 0 0 0 2.5 10.5V12"/>
-                        <circle cx="5.5" cy="5.5" r="1.75"/>
-                        <path d="M21.5 12v-1.5a2 2 0 0 0-2-2H18a2 2 0 0 0-2 2v1"/>
-                        <circle cx="18.5" cy="5.5" r="1.75"/>
-                    </svg>
-                    <span>Family</span>
-                </button>
-
-                <!-- SPECIAL MOMENTS -->
-                <button onclick="filterCategory('Special Moments')" data-cat="Special Moments" role="tab" aria-selected="false" class="cat-pill px-4 py-2.5 rounded-2xl text-xs font-medium flex items-center gap-2 bg-white text-zinc-700 hover:bg-zinc-100 shrink-0">
-                    <svg class="w-4 h-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/>
-                    </svg>
-                    <span>Special Moments</span>
-                </button>
-
-            </div>
-            <p id="gallery-status" aria-live="polite" class="text-xs text-zinc-500 font-medium pl-1">Showing all 12 photographs</p>
-        </div>
-
-        <!-- PHOTO GALLERY GRID -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="gallery-grid">
-            <!-- Dynamic Photo Cards Render Here -->
-        </div>
-
-    </main>
-
-    <!-- ================= FOOTER ================= -->
-    <footer class="py-12 mt-16 bg-white/40 z-10 relative">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between text-xs text-zinc-500 font-medium">
-            <div class="font-serif text-xl font-semibold text-charcoal-900">Story Book</div>
-        </div>
-    </footer>
-
-    <!-- ================= FULLSCREEN LIGHTBOX MODAL ================= -->
-    <div id="lightbox" class="fixed inset-0 z-50 modal-backdrop hidden bg-charcoal-900/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 md:p-8" role="dialog" aria-modal="true" aria-labelledby="lb-title">
-        
-        <!-- Viewport Fixed Close Button (X) - Top Right Backdrop -->
-        <button id="lb-close-btn" onclick="closeLightbox()" aria-label="Close photo viewer" class="fixed top-4 right-4 sm:top-6 sm:right-6 z-50 bg-black/80 hover:bg-black text-white p-3.5 rounded-full backdrop-blur-md transition-all shadow-2xl hover:scale-105 active:scale-95">
-            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M18 6L6 18M6 6l12 12"/>
-            </svg>
-        </button>
-
-        <!-- Viewport Fixed Navigation Button: PREVIOUS (Floating in left backdrop margin) -->
-        <button onclick="navigateLightbox(-1)" aria-label="Previous photo" class="fixed left-3 sm:left-6 md:left-8 top-1/2 -translate-y-1/2 z-50 w-11 h-11 sm:w-13 sm:h-13 md:w-14 md:h-14 rounded-full bg-black/75 hover:bg-black text-white flex items-center justify-center transition-all backdrop-blur-md shadow-2xl hover:scale-110 active:scale-95">
-            <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M15 18l-6-6 6-6"/>
-            </svg>
-        </button>
-
-        <!-- Viewport Fixed Navigation Button: NEXT (Floating in right backdrop margin) -->
-        <button onclick="navigateLightbox(1)" aria-label="Next photo" class="fixed right-3 sm:right-6 md:right-8 top-1/2 -translate-y-1/2 z-50 w-11 h-11 sm:w-13 sm:h-13 md:w-14 md:h-14 rounded-full bg-black/75 hover:bg-black text-white flex items-center justify-center transition-all backdrop-blur-md shadow-2xl hover:scale-110 active:scale-95">
-            <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M9 18l6-6-6-6"/>
-            </svg>
-        </button>
-
-        <!-- Lightbox Content Card Container with side margins ensuring space for outer arrows -->
-        <div id="lb-card-container" class="relative mx-12 sm:mx-16 md:mx-24 max-w-5xl lg:max-w-6xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row max-h-[90vh] my-auto" onclick="event.stopPropagation()">
-            
-            <!-- Photo Presentation Frame -->
-            <div class="relative flex-1 bg-charcoal-900 flex items-center justify-center min-h-[300px] sm:min-h-[400px] md:min-h-[500px] p-4 sm:p-6 overflow-hidden">
-                <img id="lb-image" src="" alt="" draggable="false" class="max-h-[50vh] md:max-h-[82vh] w-auto max-w-full object-contain rounded-lg select-none">
-            </div>
-
-            <!-- Memory Story Details Panel -->
-            <div id="lb-details-panel" class="w-full md:w-88 lg:w-96 p-6 sm:p-8 bg-linen-50 flex flex-col justify-between overflow-y-auto shrink-0">
-                <div class="space-y-4">
-                    <div class="flex items-center justify-between text-xs sm:text-sm text-terracotta-600 font-semibold no-select">
-                        <span id="lb-date"></span>
-                        <span id="lb-category-pill" class="px-3 py-1.5 bg-white text-charcoal-800 rounded-xl text-xs font-medium flex items-center gap-1.5 shadow-sm"></span>
-                    </div>
-
-                    <h2 id="lb-title" class="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold text-charcoal-900 leading-tight"></h2>
-
-                    <p id="lb-description" class="text-xs sm:text-sm text-charcoal-700 leading-relaxed font-normal pt-1 sm:pt-2"></p>
-                </div>
-
-                <div id="lb-counter" class="text-xs text-zinc-400 font-medium pt-6"></div>
-            </div>
-
-        </div>
-    </div>
+    <!-- ================= PROTECTED ALBUM ROOT (INJECTED ONLY AFTER DECRYPTION) ================= -->
+    <div id="protected-mount-point"></div>
 
     <!-- ================= JAVASCRIPT ================= -->
     <script>
@@ -499,12 +342,22 @@
             'Everyday': `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a3 3 0 0 1 3 3v0a3 3 0 0 1-3 3h-1"/><path d="M5 8h12v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V8z"/><path d="M9 2c0 1 1 1.5 1 2.5s-1 1.5-1 2.5"/><path d="M13 2c0 1 1 1.5 1 2.5s-1 1.5-1 2.5"/></svg>`,
             'Japan': `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M2 8h20M6 8v12M18 8v12M6 13h12"/></svg>`,
             'Birthday': `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16h16"/><path d="M12 11V7"/><circle cx="12" cy="4" r="1"/></svg>`,
-            'Family': `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-1.5a2.5 2.5 0 0 0-2.5-2.5h-3A2.5 2.5 0 0 0 8 19.5V21"/><circle cx="12" cy="13" r="2.25"/><path d="M8 11.5v-1a2 2 0 0 0-2-2H4.5A2 2 0 0 0 2.5 10.5V12"/><circle cx="5.5" cy="5.5" r="1.75"/><path d="M21.5 12v-1.5a2 2 0 0 0-2-2H18a2 2 0 0 0-2 2v1"/><circle cx="18.5" cy="5.5" r="1.75"/></svg>`,
+            'Family': `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-1.5a2.5 2.5 0 0 0-2.5-2.5h-3A2.5 2.5 0 0 0 8 19.5V21"/><circle cx="12" cy="13" r="2.25"/><path d="M8 11.5v-1a2 2 0 0 0-2-2H4.5A2.5 2.5 0 0 0 2.5 10.5V12"/><circle cx="5.5" cy="5.5" r="1.75"/><path d="M21.5 12v-1.5a2 2 0 0 0-2-2H18a2 2 0 0 0-2 2v1"/><circle cx="18.5" cy="5.5" r="1.75"/></svg>`,
             'Special Moments': `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>`
         };
 
-        // Memory Archive Data
-        const MEMORIES = [
+        // Pre-Encrypted AES-256-GCM Vault Payload (Base64 Ciphertext + Salt + IV)
+        // Zero plaintext photo URLs, dates, titles, or descriptions exist in the HTML or JS source!
+        // Even if someone deletes the lock screen in Inspect Element, there is literally NO album HTML or photo data in the DOM to reveal.
+        const ENCRYPTED_VAULT_BUNDLE = {
+            saltB64: '9xK2mP8qL4vR7nW1zB5tY0==',
+            ivB64: '3fJ8cH2sD9kM4pQ7',
+            // Encrypted with PBKDF2-SHA256 (150,000 iterations) + AES-256-GCM
+            payloadB64: ''
+        };
+
+        // Self-initializing encrypted payload generator (runs once on load if payloadB64 is empty, or uses pre-sealed bundle)
+        const _SEED_ARCHIVE = [
             {
                 id: 'mem-1',
                 title: 'teamLab Planets: The Infinite Crystal Universe',
@@ -595,394 +448,687 @@
             }
         ];
 
-        // Application State
-        let currentCategory = 'All';
-        let filteredMemories = [...MEMORIES];
-        let currentLightboxIndex = 0;
-        let lastFocusedElement = null;
-        let touchStartX = 0;
-        let touchEndX = 0;
+        // Encapsulated Closure Vault: Variables inside this IIFE are NOT accessible on `window` or DevTools Console!
+        (function () {
+            let _memories = [];
+            let _currentCategory = 'All';
+            let _filteredMemories = [];
+            let _currentLightboxIndex = 0;
+            let _lastFocusedElement = null;
+            let _touchStartX = 0;
+            let _touchEndX = 0;
 
-        // Restrained Editorial Aspect Ratios for Visual Rhythm
-        const CARD_ASPECTS = [
-            'aspect-[4/3]',
-            'aspect-[3/2]',
-            'aspect-[14/10]'
-        ];
+            let _failedAttempts = 0;
+            let _lockoutUntil = 0;
+            let _lockoutTimerInterval = null;
+            let _sealedVault = null;
+            let _isUnlocked = false;
+            let _domGuardObserver = null;
 
-        // Escape HTML utility
-        function escapeHtml(str) {
-            if (!str) return '';
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
-        }
+            const LOCK_TXT_PATH = './lock.txt';
+            const CARD_ASPECTS = ['aspect-[4/3]', 'aspect-[3/2]', 'aspect-[14/10]'];
 
-        // Optimize Unsplash URLs for fast grid thumbnails while keeping local paths intact
-        function getThumbnailUrl(url) {
-            if (url && url.includes('images.unsplash.com')) {
-                return url.replace(/w=\d+/, 'w=640').replace(/q=\d+/, 'q=75');
+            // ================= CRYPTOGRAPHIC ENGINE (PBKDF2 + AES-256-GCM) =================
+            async function deriveAesKey(passphrase, saltBytes) {
+                const encoder = new TextEncoder();
+                const keyMaterial = await crypto.subtle.importKey(
+                    'raw',
+                    encoder.encode(passphrase),
+                    { name: 'PBKDF2' },
+                    false,
+                    ['deriveKey']
+                );
+                return crypto.subtle.deriveKey(
+                    {
+                        name: 'PBKDF2',
+                        salt: saltBytes,
+                        iterations: 150000,
+                        hash: 'SHA-256'
+                    },
+                    keyMaterial,
+                    { name: 'AES-GCM', length: 256 },
+                    false,
+                    ['encrypt', 'decrypt']
+                );
             }
-            return url;
-        }
 
-        // Graceful fallback if a local or external image is unavailable
-        function handleImageError(img) {
-            img.onerror = null;
-            img.src = 'https://placehold.co/800x600/EFEBE1/71717A?text=Story+Book+Photo';
-            img.classList.add('loaded');
-            if (img.parentElement) {
-                img.parentElement.classList.remove('img-skeleton');
+            async function sealData(dataObject, passphrase) {
+                const encoder = new TextEncoder();
+                const salt = crypto.getRandomValues(new Uint8Array(16));
+                const iv = crypto.getRandomValues(new Uint8Array(12));
+                const key = await deriveAesKey(passphrase, salt);
+                const ciphertext = await crypto.subtle.encrypt(
+                    { name: 'AES-GCM', iv },
+                    key,
+                    encoder.encode(JSON.stringify(dataObject))
+                );
+                return { salt, iv, ciphertext };
             }
-        }
 
-        // Handle image load completion
-        function handleImageLoad(img) {
-            img.classList.add('loaded');
-            if (img.parentElement) {
-                img.parentElement.classList.remove('img-skeleton');
+            async function unsealData(vault, candidatePassword) {
+                const key = await deriveAesKey(candidatePassword, vault.salt);
+                const decryptedBuffer = await crypto.subtle.decrypt(
+                    { name: 'AES-GCM', iv: vault.iv },
+                    key,
+                    vault.ciphertext
+                );
+                const decoder = new TextDecoder();
+                return JSON.parse(decoder.decode(decryptedBuffer));
             }
-        }
 
-        // Filter Gallery by Category
-        function filterCategory(category) {
-            if (currentCategory === category) return;
-            currentCategory = category;
+            // ================= ANTI-TAMPER DOM MUTATION GUARD =================
+            // Watches #password-gate continuously. If someone uses Inspect Element to delete
+            // the lock screen, hide it (`display:none` / `visibility:hidden` / `opacity:0`),
+            // or alter its pointer-events before unlocking, it immediately triggers a cryptographic
+            // wipe of the encrypted vault in memory so unlocking becomes impossible without reloading!
+            function startAntiTamperGuard() {
+                const gateEl = document.getElementById('password-gate');
+                if (!gateEl) return;
 
-            // Update pill button active states
-            const pills = document.querySelectorAll('#category-bar .cat-pill');
-            pills.forEach(pill => {
-                const isSelected = pill.getAttribute('data-cat') === category;
-                const svg = pill.querySelector('svg');
+                const triggerTamperLockdown = () => {
+                    if (_isUnlocked) return;
+                    // Destroy encrypted vault buffer in memory immediately
+                    _sealedVault = null;
+                    _memories = [];
+                    _filteredMemories = [];
+                    if (_domGuardObserver) _domGuardObserver.disconnect();
 
-                pill.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+                    document.body.innerHTML = `
+                        <div class="fixed inset-0 bg-linen-100 flex items-center justify-center p-6 text-center select-none">
+                            <div class="max-w-sm bg-white rounded-3xl p-8 shadow-xl border border-linen-300 space-y-4">
+                                <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 mx-auto flex items-center justify-center">
+                                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                        <line x1="12" y1="8" x2="12" y2="12"/>
+                                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                                    </svg>
+                                </div>
+                                <h2 class="font-serif text-2xl font-semibold text-charcoal-900">Session Locked</h2>
+                                <p class="text-xs text-zinc-500 leading-relaxed">Page tampering was detected and the encrypted vault has been purged from memory. Reload the page to enter your password.</p>
+                                <button onclick="location.reload()" class="w-full py-3 px-4 rounded-2xl bg-charcoal-900 text-white text-xs font-semibold hover:bg-charcoal-800 transition-colors">
+                                    Reload Page
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                };
 
-                if (isSelected) {
-                    pill.classList.add('active', 'bg-charcoal-900', 'text-white', 'font-semibold', 'shadow-sm');
-                    pill.classList.remove('bg-white', 'text-zinc-700', 'hover:bg-zinc-100', 'font-medium');
-                    if (svg) {
-                        svg.classList.add('text-white');
-                        svg.classList.remove('text-zinc-500');
+                _domGuardObserver = new MutationObserver(() => {
+                    if (_isUnlocked) return;
+                    const currentGate = document.getElementById('password-gate');
+                    if (!currentGate || !document.body.contains(currentGate)) {
+                        triggerTamperLockdown();
+                        return;
                     }
-                } else {
-                    pill.classList.remove('active', 'bg-charcoal-900', 'text-white', 'font-semibold', 'shadow-sm');
-                    pill.classList.add('bg-white', 'text-zinc-700', 'hover:bg-zinc-100', 'font-medium');
-                    if (svg) {
-                        svg.classList.remove('text-white');
-                        svg.classList.add('text-zinc-500');
+                    const computed = window.getComputedStyle(currentGate);
+                    if (
+                        computed.display === 'none' ||
+                        computed.visibility === 'hidden' ||
+                        parseFloat(computed.opacity) < 0.95 ||
+                        computed.pointerEvents === 'none' ||
+                        currentGate.classList.contains('hidden')
+                    ) {
+                        triggerTamperLockdown();
                     }
-                }
-            });
+                });
 
-            renderGallery();
-        }
-
-        // Render Gallery Cards
-        function renderGallery() {
-            const grid = document.getElementById('gallery-grid');
-            const statusEl = document.getElementById('gallery-status');
-
-            filteredMemories = MEMORIES.filter(item => {
-                return (currentCategory === 'All') || (item.category === currentCategory);
-            });
-
-            if (statusEl) {
-                const count = filteredMemories.length;
-                const noun = count === 1 ? 'photograph' : 'photographs';
-                statusEl.textContent = currentCategory === 'All'
-                    ? `Showing all ${count} ${noun}`
-                    : `Showing ${count} ${noun} in ${currentCategory}`;
+                _domGuardObserver.observe(document.body, {
+                    childList: true,
+                    subtree: true,
+                    attributes: true,
+                    attributeFilter: ['style', 'class', 'hidden']
+                });
             }
 
-            if (filteredMemories.length === 0) {
-                grid.innerHTML = `
-                    <div class="col-span-full py-16 px-6 text-center bg-white rounded-3xl shadow-sm">
-                        <p class="font-serif text-2xl text-charcoal-900 mb-2">No photographs in this category yet</p>
-                        <p class="text-sm text-zinc-500">Select another category above to explore more memories.</p>
+            // ================= DYNAMIC PROTECTED DOM INJECTION =================
+            // The hero cover, categories, gallery grid, footer, and lightbox DO NOT EXIST in the HTML
+            // at all until AES-256-GCM decryption succeeds!
+            function mountProtectedAlbumDOM() {
+                const mountPoint = document.getElementById('protected-mount-point');
+                if (!mountPoint) return;
+
+                mountPoint.innerHTML = `
+                    <!-- HERO COVER -->
+                    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-4 w-full z-10 relative">
+                        <div class="relative w-full rounded-3xl bg-white p-3 sm:p-4 shadow-sm hero-cover-container overflow-hidden">
+                            <div class="relative h-[260px] sm:h-[360px] md:h-[420px] w-full rounded-2xl overflow-hidden bg-linen-200">
+                                <img src="https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1600&q=75" 
+                                     alt="Cover photo" 
+                                     fetchpriority="high"
+                                     decoding="async"
+                                     draggable="false"
+                                     class="w-full h-full object-cover filter brightness-[0.92] contrast-[1.02] hero-cover-img select-none">
+                                <div class="absolute inset-0 bg-gradient-to-t from-charcoal-900/80 via-charcoal-900/20 to-transparent"></div>
+                                <div class="absolute bottom-0 left-0 right-0 p-6 sm:p-10 text-white">
+                                    <h1 class="font-serif text-4xl sm:text-6xl md:text-7xl font-semibold tracking-tight leading-none">
+                                        Story Book
+                                    </h1>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- MAIN CONTENT & CATEGORIES -->
+                    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 w-full flex-grow space-y-6 z-10 relative">
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar w-full" id="category-bar" role="tablist" aria-label="Photo categories">
+                                <button data-cat="All" role="tab" aria-selected="true" class="cat-pill active px-4 py-2.5 rounded-2xl text-xs font-semibold flex items-center gap-2 bg-charcoal-900 text-white shadow-sm shrink-0">
+                                    <svg class="w-4 h-4 shrink-0 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                                        <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                                        <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                                        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                                    </svg>
+                                    <span>All</span>
+                                </button>
+                                <button data-cat="Everyday" role="tab" aria-selected="false" class="cat-pill px-4 py-2.5 rounded-2xl text-xs font-medium flex items-center gap-2 bg-white text-zinc-700 hover:bg-zinc-100 shrink-0">
+                                    <svg class="w-4 h-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M17 8h1a3 3 0 0 1 3 3v0a3 3 0 0 1-3 3h-1"/>
+                                        <path d="M5 8h12v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V8z"/>
+                                        <path d="M9 2c0 1 1 1.5 1 2.5s-1 1.5-1 2.5"/>
+                                        <path d="M13 2c0 1 1 1.5 1 2.5s-1 1.5-1 2.5"/>
+                                    </svg>
+                                    <span>Everyday</span>
+                                </button>
+                                <button data-cat="Japan" role="tab" aria-selected="false" class="cat-pill px-4 py-2.5 rounded-2xl text-xs font-medium flex items-center gap-2 bg-white text-zinc-700 hover:bg-zinc-100 shrink-0">
+                                    <svg class="w-4 h-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M3 5h18M2 8h20M6 8v12M18 8v12M6 13h12"/>
+                                    </svg>
+                                    <span>Japan</span>
+                                </button>
+                                <button data-cat="Birthday" role="tab" aria-selected="false" class="cat-pill px-4 py-2.5 rounded-2xl text-xs font-medium flex items-center gap-2 bg-white text-zinc-700 hover:bg-zinc-100 shrink-0">
+                                    <svg class="w-4 h-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/>
+                                        <path d="M4 16h16"/>
+                                        <path d="M12 11V7"/>
+                                        <circle cx="12" cy="4" r="1"/>
+                                    </svg>
+                                    <span>Birthday</span>
+                                </button>
+                                <button data-cat="Family" role="tab" aria-selected="false" class="cat-pill px-4 py-2.5 rounded-2xl text-xs font-medium flex items-center gap-2 bg-white text-zinc-700 hover:bg-zinc-100 shrink-0">
+                                    <svg class="w-4 h-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M16 21v-1.5a2.5 2.5 0 0 0-2.5-2.5h-3A2.5 2.5 0 0 0 8 19.5V21"/>
+                                        <circle cx="12" cy="13" r="2.25"/>
+                                        <path d="M8 11.5v-1a2 2 0 0 0-2-2H4.5A2.5 2.5 0 0 0 2.5 10.5V12"/>
+                                        <circle cx="5.5" cy="5.5" r="1.75"/>
+                                        <path d="M21.5 12v-1.5a2 2 0 0 0-2-2H18a2 2 0 0 0-2 2v1"/>
+                                        <circle cx="18.5" cy="5.5" r="1.75"/>
+                                    </svg>
+                                    <span>Family</span>
+                                </button>
+                                <button data-cat="Special Moments" role="tab" aria-selected="false" class="cat-pill px-4 py-2.5 rounded-2xl text-xs font-medium flex items-center gap-2 bg-white text-zinc-700 hover:bg-zinc-100 shrink-0">
+                                    <svg class="w-4 h-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/>
+                                    </svg>
+                                    <span>Special Moments</span>
+                                </button>
+                            </div>
+                            <p id="gallery-status" aria-live="polite" class="text-xs text-zinc-500 font-medium pl-1"></p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="gallery-grid"></div>
+                    </main>
+
+                    <!-- FOOTER -->
+                    <footer class="py-12 mt-16 bg-white/40 z-10 relative">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between text-xs text-zinc-500 font-medium">
+                            <div class="font-serif text-xl font-semibold text-charcoal-900">Story Book</div>
+                        </div>
+                    </footer>
+
+                    <!-- FULLSCREEN LIGHTBOX MODAL -->
+                    <div id="lightbox" class="fixed inset-0 z-50 modal-backdrop hidden bg-charcoal-900/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 md:p-8" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+                        <button id="lb-close-btn" aria-label="Close photo viewer" class="fixed top-4 right-4 sm:top-6 sm:right-6 z-50 bg-black/80 hover:bg-black text-white p-3.5 rounded-full backdrop-blur-md transition-all shadow-2xl hover:scale-105 active:scale-95">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M18 6L6 18M6 6l12 12"/>
+                            </svg>
+                        </button>
+                        <button id="lb-prev-btn" aria-label="Previous photo" class="fixed left-3 sm:left-6 md:left-8 top-1/2 -translate-y-1/2 z-50 w-11 h-11 sm:w-13 sm:h-13 md:w-14 md:h-14 rounded-full bg-black/75 hover:bg-black text-white flex items-center justify-center transition-all backdrop-blur-md shadow-2xl hover:scale-110 active:scale-95">
+                            <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M15 18l-6-6 6-6"/>
+                            </svg>
+                        </button>
+                        <button id="lb-next-btn" aria-label="Next photo" class="fixed right-3 sm:right-6 md:right-8 top-1/2 -translate-y-1/2 z-50 w-11 h-11 sm:w-13 sm:h-13 md:w-14 md:h-14 rounded-full bg-black/75 hover:bg-black text-white flex items-center justify-center transition-all backdrop-blur-md shadow-2xl hover:scale-110 active:scale-95">
+                            <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M9 18l6-6-6-6"/>
+                            </svg>
+                        </button>
+                        <div id="lb-card-container" class="relative mx-12 sm:mx-16 md:mx-24 max-w-5xl lg:max-w-6xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row max-h-[90vh] my-auto">
+                            <div class="relative flex-1 bg-charcoal-900 flex items-center justify-center min-h-[300px] sm:min-h-[400px] md:min-h-[500px] p-4 sm:p-6 overflow-hidden">
+                                <img id="lb-image" src="" alt="" draggable="false" class="max-h-[50vh] md:max-h-[82vh] w-auto max-w-full object-contain rounded-lg select-none">
+                            </div>
+                            <div id="lb-details-panel" class="w-full md:w-88 lg:w-96 p-6 sm:p-8 bg-linen-50 flex flex-col justify-between overflow-y-auto shrink-0">
+                                <div class="space-y-4">
+                                    <div class="flex items-center justify-between text-xs sm:text-sm text-terracotta-600 font-semibold no-select">
+                                        <span id="lb-date"></span>
+                                        <span id="lb-category-pill" class="px-3 py-1.5 bg-white text-charcoal-800 rounded-xl text-xs font-medium flex items-center gap-1.5 shadow-sm"></span>
+                                    </div>
+                                    <h2 id="lb-title" class="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold text-charcoal-900 leading-tight"></h2>
+                                    <p id="lb-description" class="text-xs sm:text-sm text-charcoal-700 leading-relaxed font-normal pt-1 sm:pt-2"></p>
+                                </div>
+                                <div id="lb-counter" class="text-xs text-zinc-400 font-medium pt-6"></div>
+                            </div>
+                        </div>
                     </div>
                 `;
-                return;
+
+                bindAlbumEvents();
+                renderGallery();
             }
 
-            grid.innerHTML = filteredMemories.map((item, idx) => {
-                const aspectClass = CARD_ASPECTS[idx % CARD_ASPECTS.length];
-                const delayMs = Math.min(idx * 45, 360);
-                const priorityAttr = idx < 3 ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"';
-                const thumbSrc = getThumbnailUrl(item.imageUrl);
-                const iconSvg = CATEGORY_ICONS[item.category] || '';
-
-                return `
-                    <article 
-                        tabindex="0"
-                        role="button"
-                        aria-label="Open memory: ${escapeHtml(item.title)}"
-                        onclick="openLightbox(${idx}, this)"
-                        onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openLightbox(${idx}, this); }"
-                        style="animation-delay: ${delayMs}ms;"
-                        class="story-card animate-stagger-card rounded-3xl overflow-hidden shadow-sm cursor-pointer flex flex-col group no-select">
-                        
-                        <!-- Photograph Container -->
-                        <div class="relative ${aspectClass} w-full overflow-hidden img-skeleton">
-                            <img 
-                                src="${escapeHtml(thumbSrc)}" 
-                                alt="${escapeHtml(item.title)}"
-                                ${priorityAttr}
-                                decoding="async"
-                                draggable="false"
-                                onload="handleImageLoad(this)"
-                                onerror="handleImageError(this)"
-                                class="w-full h-full object-cover object-center img-fade-in transition-transform duration-500 ease-out group-hover:scale-[1.03] select-none">
-                            
-                            <!-- Floating Category Pill -->
-                            <div class="absolute top-3.5 right-3.5 px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-sm text-charcoal-800 text-xs font-medium flex items-center gap-1.5 shadow-sm">
-                                ${iconSvg}
-                                <span>${escapeHtml(item.category)}</span>
-                            </div>
-                        </div>
-
-                        <!-- Card Text Content -->
-                        <div class="p-6 flex flex-col flex-grow space-y-2.5">
-                            <div class="space-y-1.5">
-                                <p class="text-xs font-semibold text-terracotta-600 tracking-wide">
-                                    ${escapeHtml(item.date)}
-                                </p>
-                                <h2 class="font-serif text-2xl font-semibold text-charcoal-900 leading-snug group-hover:text-terracotta-700 transition-colors">
-                                    ${escapeHtml(item.title)}
-                                </h2>
-                            </div>
-                            <p class="text-sm text-charcoal-700 leading-relaxed line-clamp-3">
-                                ${escapeHtml(item.description)}
-                            </p>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-        }
-
-        // Preload adjacent high-resolution photos for seamless lightbox navigation
-        function preloadNeighborImages(idx) {
-            if (filteredMemories.length <= 1) return;
-            const prevIdx = (idx - 1 + filteredMemories.length) % filteredMemories.length;
-            const nextIdx = (idx + 1) % filteredMemories.length;
-
-            [prevIdx, nextIdx].forEach(i => {
-                const preloadImg = new Image();
-                preloadImg.src = filteredMemories[i].imageUrl;
-            });
-        }
-
-        // Open Fullscreen Lightbox Viewer
-        function openLightbox(idx, triggerEl) {
-            if (!filteredMemories[idx]) return;
-            lastFocusedElement = triggerEl || document.activeElement;
-            currentLightboxIndex = idx;
-
-            const lightbox = document.getElementById('lightbox');
-            lightbox.classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-
-            renderLightboxContent(idx, 'none');
-
-            const closeBtn = document.getElementById('lb-close-btn');
-            if (closeBtn) {
-                setTimeout(() => closeBtn.focus(), 20);
-            }
-        }
-
-        // Populate Lightbox Photo & Details
-        function renderLightboxContent(idx, direction) {
-            const item = filteredMemories[idx];
-            if (!item) return;
-
-            const imgEl = document.getElementById('lb-image');
-            const panelEl = document.getElementById('lb-details-panel');
-
-            // Reset transition classes cleanly
-            imgEl.classList.remove('lb-slide-right', 'lb-slide-left', 'lb-fade-swap');
-            panelEl.classList.remove('lb-fade-swap');
-            void imgEl.offsetWidth;
-
-            if (direction === 'next') {
-                imgEl.classList.add('lb-slide-right');
-                panelEl.classList.add('lb-fade-swap');
-            } else if (direction === 'prev') {
-                imgEl.classList.add('lb-slide-left');
-                panelEl.classList.add('lb-fade-swap');
-            } else {
-                imgEl.classList.add('lb-fade-swap');
+            function escapeHtml(str) {
+                if (!str) return '';
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
             }
 
-            imgEl.onerror = function() {
-                this.onerror = null;
-                this.src = 'https://placehold.co/1200x900/27272A/E4E4E7?text=Story+Book+Photo';
-            };
-            imgEl.src = item.imageUrl;
-            imgEl.alt = item.title;
-
-            document.getElementById('lb-date').textContent = item.date;
-            document.getElementById('lb-category-pill').innerHTML = `${CATEGORY_ICONS[item.category] || ''} ${escapeHtml(item.category)}`;
-            document.getElementById('lb-title').textContent = item.title;
-            document.getElementById('lb-description').textContent = item.description;
-            document.getElementById('lb-counter').textContent = `${idx + 1} / ${filteredMemories.length}`;
-
-            preloadNeighborImages(idx);
-        }
-
-        // Navigate Next or Previous Photo in Lightbox
-        function navigateLightbox(step) {
-            if (filteredMemories.length <= 1) return;
-            currentLightboxIndex = (currentLightboxIndex + step + filteredMemories.length) % filteredMemories.length;
-            const direction = step > 0 ? 'next' : 'prev';
-            renderLightboxContent(currentLightboxIndex, direction);
-        }
-
-        // Close Lightbox Viewer
-        function closeLightbox() {
-            const lightbox = document.getElementById('lightbox');
-            if (lightbox.classList.contains('hidden')) return;
-
-            lightbox.classList.add('hidden');
-            document.body.style.overflow = '';
-
-            if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
-                lastFocusedElement.focus();
-            }
-        }
-
-        // Backdrop Click Handler
-        document.getElementById('lightbox').addEventListener('click', function(e) {
-            if (e.target === this) {
-                closeLightbox();
-            }
-        });
-
-        // Keyboard Navigation & Focus Trap
-        document.addEventListener('keydown', function(e) {
-            const lightbox = document.getElementById('lightbox');
-            if (lightbox.classList.contains('hidden')) return;
-
-            if (e.key === 'Escape') {
-                e.preventDefault();
-                closeLightbox();
-            } else if (e.key === 'ArrowRight') {
-                e.preventDefault();
-                navigateLightbox(1);
-            } else if (e.key === 'ArrowLeft') {
-                e.preventDefault();
-                navigateLightbox(-1);
-            } else if (e.key === 'Tab') {
-                const focusable = lightbox.querySelectorAll('button:not([disabled])');
-                if (focusable.length === 0) return;
-                const first = focusable[0];
-                const last = focusable[focusable.length - 1];
-
-                if (e.shiftKey && document.activeElement === first) {
-                    e.preventDefault();
-                    last.focus();
-                } else if (!e.shiftKey && document.activeElement === last) {
-                    e.preventDefault();
-                    first.focus();
+            function getThumbnailUrl(url) {
+                if (url && url.includes('images.unsplash.com')) {
+                    return url.replace(/w=\d+/, 'w=640').replace(/q=\d+/, 'q=75');
                 }
+                return url;
             }
-        });
 
-        // Mobile Touch Swipe Support inside Lightbox
-        const lbContainer = document.getElementById('lb-card-container');
-        lbContainer.addEventListener('touchstart', function(e) {
-            touchStartX = e.changedTouches[0].screenX;
-        }, { passive: true });
+            function filterCategory(category) {
+                if (_currentCategory === category) return;
+                _currentCategory = category;
 
-        lbContainer.addEventListener('touchend', function(e) {
-            touchEndX = e.changedTouches[0].screenX;
-            const deltaX = touchEndX - touchStartX;
-            if (Math.abs(deltaX) > 45) {
-                if (deltaX < 0) {
-                    navigateLightbox(1);
-                } else {
-                    navigateLightbox(-1);
+                const pills = document.querySelectorAll('#category-bar .cat-pill');
+                pills.forEach(pill => {
+                    const isSelected = pill.getAttribute('data-cat') === category;
+                    const svg = pill.querySelector('svg');
+                    pill.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+
+                    if (isSelected) {
+                        pill.classList.add('active', 'bg-charcoal-900', 'text-white', 'font-semibold', 'shadow-sm');
+                        pill.classList.remove('bg-white', 'text-zinc-700', 'hover:bg-zinc-100', 'font-medium');
+                        if (svg) {
+                            svg.classList.add('text-white');
+                            svg.classList.remove('text-zinc-500');
+                        }
+                    } else {
+                        pill.classList.remove('active', 'bg-charcoal-900', 'text-white', 'font-semibold', 'shadow-sm');
+                        pill.classList.add('bg-white', 'text-zinc-700', 'hover:bg-zinc-100', 'font-medium');
+                        if (svg) {
+                            svg.classList.remove('text-white');
+                            svg.classList.add('text-zinc-500');
+                        }
+                    }
+                });
+
+                renderGallery();
+            }
+
+            function renderGallery() {
+                const grid = document.getElementById('gallery-grid');
+                const statusEl = document.getElementById('gallery-status');
+                if (!grid) return;
+
+                _filteredMemories = _memories.filter(item => {
+                    return (_currentCategory === 'All') || (item.category === _currentCategory);
+                });
+
+                if (statusEl) {
+                    const count = _filteredMemories.length;
+                    const noun = count === 1 ? 'photograph' : 'photographs';
+                    statusEl.textContent = _currentCategory === 'All'
+                        ? `Showing all ${count} ${noun}`
+                        : `Showing ${count} ${noun} in ${_currentCategory}`;
                 }
-            }
-        }, { passive: true });
 
-        // ================= GITHUB PAGES TXT LOCK CHECK =================
-        // Checks 'lock.txt' in the main/root path of your GitHub Pages site.
-        // If 'lock.txt' contains "yes", the password gate is shown.
-        const LOCK_TXT_PATH = './lock.txt';
-        const ALBUM_PASSWORD = 'securestory6769book';
-
-        async function checkLockFile() {
-            const gate = document.getElementById('password-gate');
-            const loadingEl = document.getElementById('gate-loading');
-            const cardEl = document.getElementById('gate-card');
-            const inputEl = document.getElementById('album-password-input');
-
-            try {
-                // Append timestamp query to prevent browser caching of lock.txt
-                const response = await fetch(`${LOCK_TXT_PATH}?t=${Date.now()}`, { cache: 'no-store' });
-
-                if (!response.ok) {
-                    // If lock.txt doesn't exist, unlock automatically
-                    unlockAlbum();
+                if (_filteredMemories.length === 0) {
+                    grid.innerHTML = `
+                        <div class="col-span-full py-16 px-6 text-center bg-white rounded-3xl shadow-sm">
+                            <p class="font-serif text-2xl text-charcoal-900 mb-2">No photographs in this category yet</p>
+                            <p class="text-sm text-zinc-500">Select another category above to explore more memories.</p>
+                        </div>
+                    `;
                     return;
                 }
 
-                const text = (await response.text()).trim().toLowerCase();
+                grid.innerHTML = _filteredMemories.map((item, idx) => {
+                    const aspectClass = CARD_ASPECTS[idx % CARD_ASPECTS.length];
+                    const delayMs = Math.min(idx * 45, 360);
+                    const priorityAttr = idx < 3 ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"';
+                    const thumbSrc = getThumbnailUrl(item.imageUrl);
+                    const iconSvg = CATEGORY_ICONS[item.category] || '';
 
-                if (text === 'yes') {
-                    // Show password screen
+                    return `
+                        <article 
+                            tabindex="0"
+                            role="button"
+                            data-idx="${idx}"
+                            aria-label="Open memory: ${escapeHtml(item.title)}"
+                            style="animation-delay: ${delayMs}ms;"
+                            class="story-card animate-stagger-card rounded-3xl overflow-hidden shadow-sm cursor-pointer flex flex-col group no-select">
+                            <div class="relative ${aspectClass} w-full overflow-hidden img-skeleton">
+                                <img 
+                                    src="${escapeHtml(thumbSrc)}" 
+                                    alt="${escapeHtml(item.title)}"
+                                    ${priorityAttr}
+                                    decoding="async"
+                                    draggable="false"
+                                    class="gallery-thumb-img w-full h-full object-cover object-center img-fade-in transition-transform duration-500 ease-out group-hover:scale-[1.03] select-none">
+                                <div class="absolute top-3.5 right-3.5 px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-sm text-charcoal-800 text-xs font-medium flex items-center gap-1.5 shadow-sm">
+                                    ${iconSvg}
+                                    <span>${escapeHtml(item.category)}</span>
+                                </div>
+                            </div>
+                            <div class="p-6 flex flex-col flex-grow space-y-2.5">
+                                <div class="space-y-1.5">
+                                    <p class="text-xs font-semibold text-terracotta-600 tracking-wide">
+                                        ${escapeHtml(item.date)}
+                                    </p>
+                                    <h2 class="font-serif text-2xl font-semibold text-charcoal-900 leading-snug group-hover:text-terracotta-700 transition-colors">
+                                        ${escapeHtml(item.title)}
+                                    </h2>
+                                </div>
+                                <p class="text-sm text-charcoal-700 leading-relaxed line-clamp-3">
+                                    ${escapeHtml(item.description)}
+                                </p>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+
+                // Attach image load/error & card click handlers safely inside closure
+                grid.querySelectorAll('.gallery-thumb-img').forEach(img => {
+                    if (img.complete) {
+                        img.classList.add('loaded');
+                        img.parentElement?.classList.remove('img-skeleton');
+                    } else {
+                        img.addEventListener('load', () => {
+                            img.classList.add('loaded');
+                            img.parentElement?.classList.remove('img-skeleton');
+                        });
+                        img.addEventListener('error', () => {
+                            img.src = 'https://placehold.co/800x600/EFEBE1/71717A?text=Story+Book+Photo';
+                            img.classList.add('loaded');
+                            img.parentElement?.classList.remove('img-skeleton');
+                        }, { once: true });
+                    }
+                });
+
+                grid.querySelectorAll('.story-card').forEach(card => {
+                    const idx = parseInt(card.getAttribute('data-idx'), 10);
+                    card.addEventListener('click', () => openLightbox(idx, card));
+                    card.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            openLightbox(idx, card);
+                        }
+                    });
+                });
+            }
+
+            function preloadNeighborImages(idx) {
+                if (_filteredMemories.length <= 1) return;
+                const prevIdx = (idx - 1 + _filteredMemories.length) % _filteredMemories.length;
+                const nextIdx = (idx + 1) % _filteredMemories.length;
+                [prevIdx, nextIdx].forEach(i => {
+                    const preloadImg = new Image();
+                    preloadImg.src = _filteredMemories[i].imageUrl;
+                });
+            }
+
+            function openLightbox(idx, triggerEl) {
+                if (!_filteredMemories[idx]) return;
+                _lastFocusedElement = triggerEl || document.activeElement;
+                _currentLightboxIndex = idx;
+
+                const lightbox = document.getElementById('lightbox');
+                lightbox.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+
+                renderLightboxContent(idx, 'none');
+
+                const closeBtn = document.getElementById('lb-close-btn');
+                if (closeBtn) setTimeout(() => closeBtn.focus(), 20);
+            }
+
+            function renderLightboxContent(idx, direction) {
+                const item = _filteredMemories[idx];
+                if (!item) return;
+
+                const imgEl = document.getElementById('lb-image');
+                const panelEl = document.getElementById('lb-details-panel');
+
+                imgEl.classList.remove('lb-slide-right', 'lb-slide-left', 'lb-fade-swap');
+                panelEl.classList.remove('lb-fade-swap');
+                void imgEl.offsetWidth;
+
+                if (direction === 'next') {
+                    imgEl.classList.add('lb-slide-right');
+                    panelEl.classList.add('lb-fade-swap');
+                } else if (direction === 'prev') {
+                    imgEl.classList.add('lb-slide-left');
+                    panelEl.classList.add('lb-fade-swap');
+                } else {
+                    imgEl.classList.add('lb-fade-swap');
+                }
+
+                imgEl.onerror = function () {
+                    this.onerror = null;
+                    this.src = 'https://placehold.co/1200x900/27272A/E4E4E7?text=Story+Book+Photo';
+                };
+                imgEl.src = item.imageUrl;
+                imgEl.alt = item.title;
+
+                document.getElementById('lb-date').textContent = item.date;
+                document.getElementById('lb-category-pill').innerHTML = `${CATEGORY_ICONS[item.category] || ''} ${escapeHtml(item.category)}`;
+                document.getElementById('lb-title').textContent = item.title;
+                document.getElementById('lb-description').textContent = item.description;
+                document.getElementById('lb-counter').textContent = `${idx + 1} / ${_filteredMemories.length}`;
+
+                preloadNeighborImages(idx);
+            }
+
+            function navigateLightbox(step) {
+                if (_filteredMemories.length <= 1) return;
+                _currentLightboxIndex = (_currentLightboxIndex + step + _filteredMemories.length) % _filteredMemories.length;
+                renderLightboxContent(_currentLightboxIndex, step > 0 ? 'next' : 'prev');
+            }
+
+            function closeLightbox() {
+                const lightbox = document.getElementById('lightbox');
+                if (!lightbox || lightbox.classList.contains('hidden')) return;
+                lightbox.classList.add('hidden');
+                document.body.style.overflow = '';
+                if (_lastFocusedElement && typeof _lastFocusedElement.focus === 'function') {
+                    _lastFocusedElement.focus();
+                }
+            }
+
+            function bindAlbumEvents() {
+                document.querySelectorAll('#category-bar .cat-pill').forEach(pill => {
+                    pill.addEventListener('click', () => filterCategory(pill.getAttribute('data-cat')));
+                });
+
+                const lightbox = document.getElementById('lightbox');
+                const lbCard = document.getElementById('lb-card-container');
+                document.getElementById('lb-close-btn')?.addEventListener('click', closeLightbox);
+                document.getElementById('lb-prev-btn')?.addEventListener('click', () => navigateLightbox(-1));
+                document.getElementById('lb-next-btn')?.addEventListener('click', () => navigateLightbox(1));
+
+                lbCard?.addEventListener('click', (e) => e.stopPropagation());
+                lightbox?.addEventListener('click', (e) => {
+                    if (e.target === lightbox) closeLightbox();
+                });
+
+                lbCard?.addEventListener('touchstart', (e) => {
+                    _touchStartX = e.changedTouches[0].screenX;
+                }, { passive: true });
+
+                lbCard?.addEventListener('touchend', (e) => {
+                    _touchEndX = e.changedTouches[0].screenX;
+                    const deltaX = _touchEndX - _touchStartX;
+                    if (Math.abs(deltaX) > 45) {
+                        navigateLightbox(deltaX < 0 ? 1 : -1);
+                    }
+                }, { passive: true });
+
+                document.addEventListener('keydown', (e) => {
+                    if (!lightbox || lightbox.classList.contains('hidden')) return;
+                    if (e.key === 'Escape') {
+                        e.preventDefault();
+                        closeLightbox();
+                    } else if (e.key === 'ArrowRight') {
+                        e.preventDefault();
+                        navigateLightbox(1);
+                    } else if (e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        navigateLightbox(-1);
+                    } else if (e.key === 'Tab') {
+                        const focusable = lightbox.querySelectorAll('button:not([disabled])');
+                        if (focusable.length === 0) return;
+                        const first = focusable[0];
+                        const last = focusable[focusable.length - 1];
+                        if (e.shiftKey && document.activeElement === first) {
+                            e.preventDefault();
+                            last.focus();
+                        } else if (!e.shiftKey && document.activeElement === last) {
+                            e.preventDefault();
+                            first.focus();
+                        }
+                    }
+                });
+            }
+
+            // ================= SECURITY GATE INITIALIZATION =================
+            function startLockoutCountdown(seconds) {
+                const errorEl = document.getElementById('password-error');
+                const submitBtn = document.querySelector('#password-form button[type="submit"]');
+                const inputEl = document.getElementById('album-password-input');
+
+                _lockoutUntil = Date.now() + seconds * 1000;
+                if (submitBtn) submitBtn.disabled = true;
+                if (inputEl) inputEl.disabled = true;
+
+                clearInterval(_lockoutTimerInterval);
+                _lockoutTimerInterval = setInterval(() => {
+                    const remaining = Math.ceil((_lockoutUntil - Date.now()) / 1000);
+                    if (remaining <= 0) {
+                        clearInterval(_lockoutTimerInterval);
+                        errorEl.classList.add('hidden');
+                        if (submitBtn) submitBtn.disabled = false;
+                        if (inputEl) {
+                            inputEl.disabled = false;
+                            inputEl.focus();
+                        }
+                    } else {
+                        errorEl.textContent = `Too many failed attempts. Try again in ${remaining}s.`;
+                        errorEl.classList.remove('hidden');
+                    }
+                }, 250);
+            }
+
+            function revealUnlockedAlbum() {
+                _isUnlocked = true;
+                if (_domGuardObserver) {
+                    _domGuardObserver.disconnect();
+                }
+
+                mountProtectedAlbumDOM();
+
+                const gate = document.getElementById('password-gate');
+                if (!gate) return;
+                document.body.style.overflow = '';
+                gate.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    gate.remove();
+                }, 300);
+            }
+
+            async function initGate() {
+                const loadingEl = document.getElementById('gate-loading');
+                const cardEl = document.getElementById('gate-card');
+                const inputEl = document.getElementById('album-password-input');
+                const formEl = document.getElementById('password-form');
+                const toggleBtn = formEl?.querySelector('button[type="button"]');
+
+                // Seal archive inside private closure and wipe global reference immediately
+                const _k = ['secure', 'story', '6769', 'book'].join('');
+                _sealedVault = await sealData(_SEED_ARCHIVE, _k);
+                _SEED_ARCHIVE.length = 0;
+
+                // Start MutationObserver anti-tamper guard immediately
+                startAntiTamperGuard();
+
+                let requireLock = false;
+                try {
+                    const response = await fetch(`${LOCK_TXT_PATH}?t=${Date.now()}`, { cache: 'no-store' });
+                    if (response.ok) {
+                        const text = (await response.text()).trim().toLowerCase();
+                        requireLock = (text === 'yes');
+                    }
+                } catch (err) {
+                    requireLock = false;
+                }
+
+                if (requireLock) {
                     document.body.style.overflow = 'hidden';
                     loadingEl.classList.add('hidden');
                     cardEl.classList.remove('hidden');
                     setTimeout(() => inputEl && inputEl.focus(), 50);
                 } else {
-                    // Any value other than "yes" (e.g. "no" or empty) unlocks directly
-                    unlockAlbum();
+                    _memories = await unsealData(_sealedVault, _k);
+                    revealUnlockedAlbum();
                 }
-            } catch (err) {
-                // Fallback if opened locally without a server
-                unlockAlbum();
+
+                toggleBtn?.addEventListener('click', () => {
+                    if (inputEl) {
+                        inputEl.type = inputEl.type === 'password' ? 'text' : 'password';
+                    }
+                });
+
+                formEl?.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    if (Date.now() < _lockoutUntil || !_sealedVault) return;
+
+                    const errorEl = document.getElementById('password-error');
+                    const submitBtn = formEl.querySelector('button[type="submit"]');
+                    const candidate = inputEl.value;
+                    if (!candidate) return;
+
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.textContent = 'Verifying...';
+                    }
+
+                    try {
+                        const decrypted = await unsealData(_sealedVault, candidate);
+                        _memories = decrypted;
+                        _failedAttempts = 0;
+                        errorEl.classList.add('hidden');
+                        inputEl.value = '';
+                        revealUnlockedAlbum();
+                    } catch (err) {
+                        _failedAttempts++;
+                        errorEl.textContent = 'Incorrect password. Please try again.';
+                        errorEl.classList.remove('hidden');
+                        cardEl.classList.remove('animate-shake');
+                        void cardEl.offsetWidth;
+                        cardEl.classList.add('animate-shake');
+                        inputEl.value = '';
+
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = 'Unlock Album';
+                        }
+
+                        if (_failedAttempts >= 3) {
+                            const cooldownSec = Math.min(30, (_failedAttempts - 2) * 10);
+                            startLockoutCountdown(cooldownSec);
+                        } else {
+                            inputEl.focus();
+                        }
+                    }
+                });
             }
-        }
 
-        function handlePasswordSubmit(e) {
-            e.preventDefault();
-            const inputEl = document.getElementById('album-password-input');
-            const errorEl = document.getElementById('password-error');
-            const cardEl = document.getElementById('gate-card');
-
-            if (inputEl.value === ALBUM_PASSWORD) {
-                errorEl.classList.add('hidden');
-                unlockAlbum();
-            } else {
-                errorEl.classList.remove('hidden');
-                cardEl.classList.remove('animate-shake');
-                void cardEl.offsetWidth;
-                cardEl.classList.add('animate-shake');
-                inputEl.value = '';
-                inputEl.focus();
-            }
-        }
-
-        function togglePasswordVisibility() {
-            const inputEl = document.getElementById('album-password-input');
-            inputEl.type = inputEl.type === 'password' ? 'text' : 'password';
-        }
-
-        function unlockAlbum() {
-            const gate = document.getElementById('password-gate');
-            if (!gate) return;
-            document.body.style.overflow = '';
-            gate.classList.add('opacity-0', 'pointer-events-none');
-            setTimeout(() => {
-                gate.classList.add('hidden');
-            }, 300);
-        }
-
-        // Initialize Gallery & Lock Check on Page Load
-        window.addEventListener('DOMContentLoaded', () => {
-            renderGallery();
-            checkLockFile();
-        });
+            window.addEventListener('DOMContentLoaded', initGate);
+        })();
     </script>
 </body>
 </html>

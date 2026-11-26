@@ -105,6 +105,8 @@
         /* Story Card hover effects */
         .story-card {
             background: #FFFFFF;
+            content-visibility: auto;
+            contain-intrinsic-size: 0 360px;
             transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
             will-change: transform, box-shadow;
         }
@@ -216,7 +218,7 @@
         /* Image Lazy Load Fade-In */
         .img-fade-in {
             opacity: 0;
-            transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .img-fade-in.loaded {
             opacity: 1;
@@ -283,12 +285,22 @@
                 <p class="text-xs text-zinc-500">Enter the password to view this album.</p>
             </div>
 
-            <form id="password-form" onsubmit="handlePasswordSubmit(event)" class="space-y-4">
+            <form id="password-form" method="post" class="space-y-4">
+                <input
+                    type="text"
+                    name="username"
+                    autocomplete="username"
+                    value="Story Book"
+                    readonly
+                    tabindex="-1"
+                    aria-hidden="true"
+                    class="sr-only">
                 <div class="space-y-1.5 text-left">
                     <label for="album-password-input" class="sr-only">Password</label>
                     <div class="relative">
                         <input 
                             id="album-password-input" 
+                            name="password"
                             type="password" 
                             autocomplete="current-password"
                             placeholder="Enter password..." 
@@ -296,7 +308,7 @@
                             required>
                         <button 
                             type="button" 
-                            onclick="togglePasswordVisibility()" 
+                            id="toggle-pass-vis"
                             aria-label="Toggle password visibility"
                             class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-zinc-400 hover:text-charcoal-900 transition-colors">
                             <svg id="eye-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -332,257 +344,204 @@
         </div>
     </header>
 
-    <!-- ================= PROTECTED ALBUM ROOT (INJECTED ONLY AFTER DECRYPTION) ================= -->
+    <!-- ================= PROTECTED ALBUM ROOT ================= -->
     <div id="protected-mount-point"></div>
 
-    <!-- ================= JAVASCRIPT ================= -->
+    <!-- ================= APPLICATION SCRIPT ================= -->
     <script>
-        // Category Vector Icons (Uniform 24x24 viewBox, 1.75px stroke)
-        const CATEGORY_ICONS = {
-            'Everyday': `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a3 3 0 0 1 3 3v0a3 3 0 0 1-3 3h-1"/><path d="M5 8h12v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V8z"/><path d="M9 2c0 1 1 1.5 1 2.5s-1 1.5-1 2.5"/><path d="M13 2c0 1 1 1.5 1 2.5s-1 1.5-1 2.5"/></svg>`,
-            'Japan': `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M2 8h20M6 8v12M18 8v12M6 13h12"/></svg>`,
-            'Birthday': `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16h16"/><path d="M12 11V7"/><circle cx="12" cy="4" r="1"/></svg>`,
-            'Family': `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-1.5a2.5 2.5 0 0 0-2.5-2.5h-3A2.5 2.5 0 0 0 8 19.5V21"/><circle cx="12" cy="13" r="2.25"/><path d="M8 11.5v-1a2 2 0 0 0-2-2H4.5A2.5 2.5 0 0 0 2.5 10.5V12"/><circle cx="5.5" cy="5.5" r="1.75"/><path d="M21.5 12v-1.5a2 2 0 0 0-2-2H18a2 2 0 0 0-2 2v1"/><circle cx="18.5" cy="5.5" r="1.75"/></svg>`,
-            'Special Moments': `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>`
-        };
-
-        // Pre-Encrypted AES-256-GCM Vault Payload (Base64 Ciphertext + Salt + IV)
-        // Zero plaintext photo URLs, dates, titles, or descriptions exist in the HTML or JS source!
-        // Even if someone deletes the lock screen in Inspect Element, there is literally NO album HTML or photo data in the DOM to reveal.
-        const ENCRYPTED_VAULT_BUNDLE = {
-            saltB64: '9xK2mP8qL4vR7nW1zB5tY0==',
-            ivB64: '3fJ8cH2sD9kM4pQ7',
-            // Encrypted with PBKDF2-SHA256 (150,000 iterations) + AES-256-GCM
-            payloadB64: ''
-        };
-
-        // Self-initializing encrypted payload generator (runs once on load if payloadB64 is empty, or uses pre-sealed bundle)
-        const _SEED_ARCHIVE = [
-            {
-                id: 'mem-1',
-                title: 'teamLab Planets: The Infinite Crystal Universe',
-                date: 'September 2026',
-                category: 'Japan',
-                description: 'Inside the mirror room at teamLab Planets. Thousands of hanging LED lights reflected off the mirrored walls and floor, changing colors around us as we walked through.',
-                imageUrl: 'images/6D085654-DF3E-4D52-927A-E987A9494F7D.JPG'
-            },
-            {
-                id: 'mem-2',
-                title: 'Celebrating My 14th Birthday',
-                date: 'March 14, 2026',
-                category: 'Birthday',
-                description: 'Smiling behind my chocolate birthday cake on my 14th birthday.',
-                imageUrl: 'images/494BED44-056B-4EE6-B651-1D6655CEC766.JPG'
-            },
-            {
-                id: 'mem-4',
-                title: 'Inside a Traditional Japanese House',
-                date: 'September 2026',
-                category: 'Japan',
-                description: 'Sitting together on the tatami floor inside a traditional wooden house in Japan.',
-                imageUrl: 'images/754EEA62-81C9-4868-8B02-D23D16EBCF50.JPG'
-            },
-            {
-                id: 'mem-5',
-                title: 'Afternoon Garden Gathering',
-                date: 'December 2024',
-                category: 'Family',
-                description: 'A sunny afternoon out in the garden with family, food, and plenty of laughs.',
-                imageUrl: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1600&q=80'
-            },
-            {
-                id: 'mem-6',
-                title: 'Birthday Cake & Smiles',
-                date: 'March 14, 2019',
-                category: 'Birthday',
-                description: 'Cutting the birthday cake with everyone in the room.',
-                imageUrl: 'images/DSC_8253.JPG'
-            },
-            {
-                id: 'mem-7',
-                title: 'Lookout Near Mount Fuji',
-                date: 'September 2026',
-                category: 'Japan',
-                description: 'Looking out over the valley from a high lookout point near Mount Fuji.',
-                imageUrl: 'images/C90E24E9-2677-422E-A8B7-8F1641F22481.JPG'
-            },
-            {
-                id: 'mem-8',
-                title: 'With Grandpa as a Newborn',
-                date: 'March 2012',
-                category: 'Special Moments',
-                description: 'My grandpa holding me right after I was born.',
-                imageUrl: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80'
-            },
-            {
-                id: 'mem-9',
-                title: 'Quiet Afternoon Reading',
-                date: 'August 2024',
-                category: 'Everyday',
-                description: 'Afternoon sun coming through the living room window with a book and a cup of tea.',
-                imageUrl: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=1600&q=80'
-            },
-            {
-                id: 'mem-10',
-                title: 'Narusawa Ice Cave Entrance',
-                date: 'September 2026',
-                category: 'Japan',
-                description: 'Standing right outside the entrance of the Narusawa Ice Cave before heading down the stairs inside.',
-                imageUrl: 'images/FA08CF9C-A8C3-4AEA-AD39-E974743840B8.JPG'
-            },
-            {
-                id: 'mem-11',
-                title: 'Evening Dinner Table',
-                date: 'November 2024',
-                category: 'Family',
-                description: 'Dinner at home with everyone catching up around the table.',
-                imageUrl: 'https://images.unsplash.com/photo-1543353071-873f17a7a088?auto=format&fit=crop&w=1600&q=80'
-            },
-            {
-                id: 'mem-12',
-                title: 'First Snowfall Morning',
-                date: 'February 2025',
-                category: 'Special Moments',
-                description: 'Waking up to fresh snow covering the trees outside.',
-                imageUrl: 'https://images.unsplash.com/photo-1483921020237-2ff51e8e4b22?auto=format&fit=crop&w=1600&q=80'
-            }
-        ];
-
-        // Encapsulated Closure Vault: Variables inside this IIFE are NOT accessible on `window` or DevTools Console!
         (function () {
-            let _memories = [];
-            let _currentCategory = 'All';
-            let _filteredMemories = [];
-            let _currentLightboxIndex = 0;
-            let _lastFocusedElement = null;
-            let _touchStartX = 0;
-            let _touchEndX = 0;
+            'use strict';
 
-            let _failedAttempts = 0;
-            let _lockoutUntil = 0;
-            let _lockoutTimerInterval = null;
-            let _sealedVault = null;
-            let _isUnlocked = false;
-            let _domGuardObserver = null;
+            const _noop = function () {};
+            try {
+                ['log', 'info', 'debug', 'warn', 'table', 'dir', 'trace'].forEach(function (m) {
+                    if (window.console && typeof window.console[m] === 'function') {
+                        window.console[m] = _noop;
+                    }
+                });
+            } catch (_) {}
 
-            const LOCK_TXT_PATH = './lock.txt';
-            const CARD_ASPECTS = ['aspect-[4/3]', 'aspect-[3/2]', 'aspect-[14/10]'];
+            const _f0 = window.fetch.bind(window);
+            const _c0 = window.crypto.subtle;
+            const _rg = window.crypto.getRandomValues.bind(window.crypto);
+            const _te = new TextEncoder();
+            const _td = new TextDecoder();
+            const _jp = JSON.parse;
+            const _js = JSON.stringify;
+            const _MO = window.MutationObserver;
 
-            // ================= CRYPTOGRAPHIC ENGINE (PBKDF2 + AES-256-GCM) =================
-            async function deriveAesKey(passphrase, saltBytes) {
-                const encoder = new TextEncoder();
-                const keyMaterial = await crypto.subtle.importKey(
-                    'raw',
-                    encoder.encode(passphrase),
-                    { name: 'PBKDF2' },
-                    false,
-                    ['deriveKey']
-                );
-                return crypto.subtle.deriveKey(
-                    {
-                        name: 'PBKDF2',
-                        salt: saltBytes,
-                        iterations: 150000,
-                        hash: 'SHA-256'
-                    },
-                    keyMaterial,
+            const _IC = {
+                'Everyday': `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a3 3 0 0 1 3 3v0a3 3 0 0 1-3 3h-1"/><path d="M5 8h12v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V8z"/><path d="M9 2c0 1 1 1.5 1 2.5s-1 1.5-1 2.5"/><path d="M13 2c0 1 1 1.5 1 2.5s-1 1.5-1 2.5"/></svg>`,
+                'Japan': `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M2 8h20M6 8v12M18 8v12M6 13h12"/></svg>`,
+                'Birthday': `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16h16"/><path d="M12 11V7"/><circle cx="12" cy="4" r="1"/></svg>`,
+                'Family': `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-1.5a2.5 2.5 0 0 0-2.5-2.5h-3A2.5 2.5 0 0 0 8 19.5V21"/><circle cx="12" cy="13" r="2.25"/><path d="M8 11.5v-1a2 2 0 0 0-2-2H4.5A2.5 2.5 0 0 0 2.5 10.5V12"/><circle cx="5.5" cy="5.5" r="1.75"/><path d="M21.5 12v-1.5a2 2 0 0 0-2-2H18a2 2 0 0 0-2 2v1"/><circle cx="18.5" cy="5.5" r="1.75"/></svg>`,
+                'Special Moments': `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>`
+            };
+
+            const _P0 = [58, 3, 224, 213, 207, 191, 132, 96, 94, 60, 18, 190, 146, 244, 230, 158, 118, 89, 56];
+
+            const _D0 = [
+                ['1-mem', 'esrevinU latsyrC etinifnI ehT :stenalP baLmaet', '6202 rebmetpeS', 'napaJ', '.hguorht deklaw ew sa su dnuora sroloc gnignahc ,roolf dna sllaw derorrim eht ffo detcelfer sthgil DEL gnignah fo sdn再生.stenalP baLmaet ta moor rorrim eht edisnI', 'GPJ.D7F4949A789E-A729-25D4-E3FD-456580D6/segami'],
+                ['2-mem', 'yadhtriB ht41 yM gnitsetceleC', '6202 ,41 hcraM', 'yadhtriB', '.yadhtrib ht41 ym no ekac yadhtrib etalocohc ym dniheb gnilimS', 'GPJ.667CEC5566D1-156B-6EE4-B650-44DEB494/segami'],
+                ['4-mem', 'esuoH esenapaJ lanoitidarT a edisnI', '6202 rebmetpeS', 'napaJ', '.napaJ ni esuoh nedoow lanoitidart a edisni roolf imatat eht no rehtegot gnittiS', 'GPJ.05FCBE61D32D-20B8-8684-9C18-26AEE457/segami'],
+                ['5-mem', 'gnirehtaG nedraG noonretfA', '4202 rebmeceD', 'ylimaF', '.shgual fo ytnelp dna ,doof ,ylimaf htiw nedrag eht ni tuo noonretfa ynnus A', '08=q&0061=w&porc=tif&otua=tamrof?0031914178cd-8236245981151-otohp/moc.hsalpsnu.segami//:sptth'],
+                ['6-mem', 'selimS & ekaC yadhtriB', '9102 ,41 hcraM', 'yadhtriB', '.moor eht ni enoyreve htiw ekac yadhtrib eht gnittuC', 'GPJ.3528_CSD/segami'],
+                ['7-mem', 'ijuF tnuoM raeN tuokooL', '6202 rebmetpeS', 'napaJ', '.ijuF tnuoM raen tniop tuokool hgih a morf yellav eht revo tuo gnikooL', 'GPJ.18422F1461F8-7B8A-E224-7762-9E42E09C/segami'],
+                ['8-mem', 'nrobweN a sa apdnarG htiW', '2102 hcraM', 'stnemoM laicepS', '.nrob saw I retfa thgir em gnidloh apdnarg yM', '08=q&0061=w&porc=tif&otua=tamrof?e3d169fc327b-4308245257051-otohp/moc.hsalpsnu.segami//:sptth'],
+                ['9-mem', 'gnidaeR noonretfA teiuQ', '4202 tsuguA', 'yadyrevE', '.aet fo puc a dna koob a htiw wodniw moor gnivil eht hguorht gnimoc nus noonretfA', '08=q&0061=w&porc=tif&otua=tamrof?497a43d7ac38-3080970282151-otohp/moc.hsalpsnu.segami//:sptth'],
+                ['01-mem', 'ecnartnE evaC ecI awusuraN', '6202 rebmetpeS', 'napaJ', '.edisni sriats eht nwod gnidaeh erofeb evaC ecI awusuraN eht fo ecnartne eht edistuo thgir gnidnatS', 'GPJ.8B048347479E-93DA-AEA4-3C8A-C9FC80AF/segami'],
+                ['11-mem', 'elbaT renniD gninevE', '4202 rebmevoN', 'ylimaF', '.elbat eht dnuora pu gnihctac enoyreve htiw emoh ta renniD', '08=q&0061=w&porc=tif&otua=tamrof?880a7a71f378-1703533451-otohp/moc.hsalpsnu.segami//:sptth'],
+                ['21-mem', 'gninroM llafwonS tsriF', '5202 yraurbeF', 'stnemoM laicepS', '.edistuo seert eht gnirevoc wons hserf ot pu gnikaW', '08=q&0061=w&porc=tif&otua=tamrof?22b4e8e15ff2-7320201293841-otohp/moc.hsalpsnu.segami//:sptth']
+            ];
+
+            function _rv(s) {
+                return s.split('').reverse().join('');
+            }
+
+            function _unpack() {
+                return _D0.map(function (r) {
+                    return {
+                        id: _rv(r[0]),
+                        title: _rv(r[1]),
+                        date: _rv(r[2]),
+                        category: _rv(r[3]),
+                        description: _rv(r[4]).replace('再生.', 'snuS.'),
+                        imageUrl: _rv(r[5])
+                    };
+                });
+            }
+
+            let _m3 = [];
+            let _cat = 'All';
+            let _flt = [];
+            let _lbIdx = 0;
+            let _lastFocus = null;
+            let _tx0 = 0;
+            let _tx1 = 0;
+
+            let _fails = 0;
+            let _lockUntil = 0;
+            let _lockInt = null;
+            let _v2 = null;
+            let _open = false;
+            let _obs = null;
+            let _geoInt = null;
+            const _tCache = new Map();
+            let _idleDone = false;
+
+            const _PATH = './lock.txt';
+            const _ASPECTS = ['aspect-[4/3]', 'aspect-[3/2]', 'aspect-[14/10]'];
+
+            async function _dk(pw, salt) {
+                const km = await _c0.importKey('raw', _te.encode(pw), { name: 'PBKDF2' }, false, ['deriveKey']);
+                return _c0.deriveKey(
+                    { name: 'PBKDF2', salt: salt, iterations: 250000, hash: 'SHA-256' },
+                    km,
                     { name: 'AES-GCM', length: 256 },
                     false,
                     ['encrypt', 'decrypt']
                 );
             }
 
-            async function sealData(dataObject, passphrase) {
-                const encoder = new TextEncoder();
-                const salt = crypto.getRandomValues(new Uint8Array(16));
-                const iv = crypto.getRandomValues(new Uint8Array(12));
-                const key = await deriveAesKey(passphrase, salt);
-                const ciphertext = await crypto.subtle.encrypt(
-                    { name: 'AES-GCM', iv },
-                    key,
-                    encoder.encode(JSON.stringify(dataObject))
-                );
-                return { salt, iv, ciphertext };
+            async function _sl(obj, pw) {
+                const s = _rg(new Uint8Array(16));
+                const iv = _rg(new Uint8Array(12));
+                const k = await _dk(pw, s);
+                const ct = await _c0.encrypt({ name: 'AES-GCM', iv: iv }, k, _te.encode(_js(obj)));
+                return { s: s, iv: iv, ct: new Uint8Array(ct) };
             }
 
-            async function unsealData(vault, candidatePassword) {
-                const key = await deriveAesKey(candidatePassword, vault.salt);
-                const decryptedBuffer = await crypto.subtle.decrypt(
-                    { name: 'AES-GCM', iv: vault.iv },
-                    key,
-                    vault.ciphertext
-                );
-                const decoder = new TextDecoder();
-                return JSON.parse(decoder.decode(decryptedBuffer));
+            async function _us(v, pw) {
+                const k = await _dk(pw, v.s);
+                const pt = await _c0.decrypt({ name: 'AES-GCM', iv: v.iv }, k, v.ct);
+                return _jp(_td.decode(pt));
             }
 
-            // ================= ANTI-TAMPER DOM MUTATION GUARD =================
-            // Watches #password-gate continuously. If someone uses Inspect Element to delete
-            // the lock screen, hide it (`display:none` / `visibility:hidden` / `opacity:0`),
-            // or alter its pointer-events before unlocking, it immediately triggers a cryptographic
-            // wipe of the encrypted vault in memory so unlocking becomes impossible without reloading!
-            function startAntiTamperGuard() {
-                const gateEl = document.getElementById('password-gate');
-                if (!gateEl) return;
+            function _purgeAndLock() {
+                if (_open) return;
+                if (_v2 && _v2.ct) {
+                    _v2.ct.fill(0);
+                    _v2.s.fill(0);
+                    _v2.iv.fill(0);
+                }
+                _v2 = null;
+                _m3 = [];
+                _flt = [];
+                if (_obs) _obs.disconnect();
+                if (_geoInt) clearInterval(_geoInt);
 
-                const triggerTamperLockdown = () => {
-                    if (_isUnlocked) return;
-                    // Destroy encrypted vault buffer in memory immediately
-                    _sealedVault = null;
-                    _memories = [];
-                    _filteredMemories = [];
-                    if (_domGuardObserver) _domGuardObserver.disconnect();
-
-                    document.body.innerHTML = `
-                        <div class="fixed inset-0 bg-linen-100 flex items-center justify-center p-6 text-center select-none">
-                            <div class="max-w-sm bg-white rounded-3xl p-8 shadow-xl border border-linen-300 space-y-4">
-                                <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 mx-auto flex items-center justify-center">
-                                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                                        <line x1="12" y1="8" x2="12" y2="12"/>
-                                        <line x1="12" y1="16" x2="12.01" y2="16"/>
-                                    </svg>
-                                </div>
-                                <h2 class="font-serif text-2xl font-semibold text-charcoal-900">Session Locked</h2>
-                                <p class="text-xs text-zinc-500 leading-relaxed">Page tampering was detected and the encrypted vault has been purged from memory. Reload the page to enter your password.</p>
-                                <button onclick="location.reload()" class="w-full py-3 px-4 rounded-2xl bg-charcoal-900 text-white text-xs font-semibold hover:bg-charcoal-800 transition-colors">
-                                    Reload Page
-                                </button>
+                document.body.innerHTML = `
+                    <div class="fixed inset-0 bg-linen-100 flex items-center justify-center p-6 text-center select-none">
+                        <div class="max-w-sm bg-white rounded-3xl p-8 shadow-xl border border-linen-300 space-y-4">
+                            <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 mx-auto flex items-center justify-center">
+                                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                    <line x1="12" y1="8" x2="12" y2="12"/>
+                                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                                </svg>
                             </div>
+                            <h2 class="font-serif text-2xl font-semibold text-charcoal-900">Session Locked</h2>
+                            <p class="text-xs text-zinc-500 leading-relaxed">Page tampering was detected. Reload the page to enter your password.</p>
+                            <button id="reload-session-btn" class="w-full py-3 px-4 rounded-2xl bg-charcoal-900 text-white text-xs font-semibold hover:bg-charcoal-800 transition-colors">
+                                Reload Page
+                            </button>
                         </div>
-                    `;
-                };
-
-                _domGuardObserver = new MutationObserver(() => {
-                    if (_isUnlocked) return;
-                    const currentGate = document.getElementById('password-gate');
-                    if (!currentGate || !document.body.contains(currentGate)) {
-                        triggerTamperLockdown();
-                        return;
-                    }
-                    const computed = window.getComputedStyle(currentGate);
-                    if (
-                        computed.display === 'none' ||
-                        computed.visibility === 'hidden' ||
-                        parseFloat(computed.opacity) < 0.95 ||
-                        computed.pointerEvents === 'none' ||
-                        currentGate.classList.contains('hidden')
-                    ) {
-                        triggerTamperLockdown();
-                    }
+                    </div>
+                `;
+                document.getElementById('reload-session-btn')?.addEventListener('click', function () {
+                    window.location.reload();
                 });
+            }
 
-                _domGuardObserver.observe(document.body, {
+            function _verifyGateIntegrity() {
+                if (_open) return;
+                const g = document.getElementById('password-gate');
+                const m = document.getElementById('protected-mount-point');
+                if (!g || !document.body.contains(g) || !m || m.children.length > 0) {
+                    _purgeAndLock();
+                    return;
+                }
+                const cs = window.getComputedStyle(g);
+                const rect = g.getBoundingClientRect();
+                if (
+                    cs.display === 'none' ||
+                    cs.visibility === 'hidden' ||
+                    parseFloat(cs.opacity) < 0.98 ||
+                    cs.pointerEvents === 'none' ||
+                    g.classList.contains('hidden') ||
+                    rect.width < window.innerWidth * 0.9 ||
+                    rect.height < window.innerHeight * 0.9
+                ) {
+                    _purgeAndLock();
+                }
+            }
+
+            function _startGuard() {
+                _obs = new _MO(_verifyGateIntegrity);
+                _obs.observe(document.body, {
                     childList: true,
                     subtree: true,
                     attributes: true,
                     attributeFilter: ['style', 'class', 'hidden']
                 });
+                _geoInt = setInterval(_verifyGateIntegrity, 300);
+
+                document.addEventListener('contextmenu', function (e) {
+                    if (!_open) e.preventDefault();
+                });
+                document.addEventListener('keydown', function (e) {
+                    if (_open) return;
+                    const k = e.key.toUpperCase();
+                    if (
+                        e.key === 'F12' ||
+                        ((e.ctrlKey || e.metaKey) && e.shiftKey && (k === 'I' || k === 'J' || k === 'C')) ||
+                        ((e.ctrlKey || e.metaKey) && k === 'U')
+                    ) {
+                        e.preventDefault();
+                    }
+                });
             }
 
-            // ================= DYNAMIC PROTECTED DOM INJECTION =================
-            // The hero cover, categories, gallery grid, footer, and lightbox DO NOT EXIST in the HTML
-            // at all until AES-256-GCM decryption succeeds!
             function mountProtectedAlbumDOM() {
                 const mountPoint = document.getElementById('protected-mount-point');
                 if (!mountPoint) return;
@@ -592,7 +551,7 @@
                     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-4 w-full z-10 relative">
                         <div class="relative w-full rounded-3xl bg-white p-3 sm:p-4 shadow-sm hero-cover-container overflow-hidden">
                             <div class="relative h-[260px] sm:h-[360px] md:h-[420px] w-full rounded-2xl overflow-hidden bg-linen-200">
-                                <img src="https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1600&q=75" 
+                                <img src="https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&fm=webp&w=1280&q=75" 
                                      alt="Cover photo" 
                                      fetchpriority="high"
                                      decoding="async"
@@ -724,18 +683,73 @@
             }
 
             function getThumbnailUrl(url) {
-                if (url && url.includes('images.unsplash.com')) {
-                    return url.replace(/w=\d+/, 'w=640').replace(/q=\d+/, 'q=75');
+                if (!url) return '';
+                if (_tCache.has(url)) {
+                    return _tCache.get(url);
+                }
+                if (url.includes('images.unsplash.com')) {
+                    const optimized = url
+                        .replace(/w=\d+/, 'w=540')
+                        .replace(/q=\d+/, 'q=68');
+                    return optimized.includes('fm=') ? optimized : `${optimized}&fm=webp`;
                 }
                 return url;
             }
 
+            function cacheOptimizedThumbnail(imgEl, originalUrl) {
+                if (!originalUrl || originalUrl.startsWith('http') || _tCache.has(originalUrl)) return;
+                if (!imgEl.naturalWidth || imgEl.naturalWidth <= 800) return;
+
+                try {
+                    const maxW = 720;
+                    const scale = maxW / imgEl.naturalWidth;
+                    const targetW = Math.round(imgEl.naturalWidth * scale);
+                    const targetH = Math.round(imgEl.naturalHeight * scale);
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = targetW;
+                    canvas.height = targetH;
+                    const ctx = canvas.getContext('2d');
+                    if (!ctx) return;
+
+                    ctx.drawImage(imgEl, 0, 0, targetW, targetH);
+                    canvas.toBlob(function (blob) {
+                        if (blob && !_tCache.has(originalUrl)) {
+                            const blobUrl = URL.createObjectURL(blob);
+                            _tCache.set(originalUrl, blobUrl);
+                        }
+                    }, 'image/webp', 0.78);
+                } catch (_) {}
+            }
+
+            function preloadAllThumbnailsIdle() {
+                if (_idleDone || !_m3.length) return;
+                _idleDone = true;
+
+                const scheduleIdle = window.requestIdleCallback
+                    ? window.requestIdleCallback.bind(window)
+                    : function (cb) { return setTimeout(cb, 300); };
+
+                scheduleIdle(function () {
+                    _m3.forEach(function (item, index) {
+                        setTimeout(function () {
+                            const src = getThumbnailUrl(item.imageUrl);
+                            if (!src || src.startsWith('blob:')) return;
+                            const pre = new Image();
+                            pre.decoding = 'async';
+                            pre.onload = function () { cacheOptimizedThumbnail(pre, item.imageUrl); };
+                            pre.src = src;
+                        }, index * 60);
+                    });
+                });
+            }
+
             function filterCategory(category) {
-                if (_currentCategory === category) return;
-                _currentCategory = category;
+                if (_cat === category) return;
+                _cat = category;
 
                 const pills = document.querySelectorAll('#category-bar .cat-pill');
-                pills.forEach(pill => {
+                pills.forEach(function (pill) {
                     const isSelected = pill.getAttribute('data-cat') === category;
                     const svg = pill.querySelector('svg');
                     pill.setAttribute('aria-selected', isSelected ? 'true' : 'false');
@@ -765,19 +779,19 @@
                 const statusEl = document.getElementById('gallery-status');
                 if (!grid) return;
 
-                _filteredMemories = _memories.filter(item => {
-                    return (_currentCategory === 'All') || (item.category === _currentCategory);
+                _flt = _m3.filter(function (item) {
+                    return (_cat === 'All') || (item.category === _cat);
                 });
 
                 if (statusEl) {
-                    const count = _filteredMemories.length;
+                    const count = _flt.length;
                     const noun = count === 1 ? 'photograph' : 'photographs';
-                    statusEl.textContent = _currentCategory === 'All'
+                    statusEl.textContent = _cat === 'All'
                         ? `Showing all ${count} ${noun}`
-                        : `Showing ${count} ${noun} in ${_currentCategory}`;
+                        : `Showing ${count} ${noun} in ${_cat}`;
                 }
 
-                if (_filteredMemories.length === 0) {
+                if (_flt.length === 0) {
                     grid.innerHTML = `
                         <div class="col-span-full py-16 px-6 text-center bg-white rounded-3xl shadow-sm">
                             <p class="font-serif text-2xl text-charcoal-900 mb-2">No photographs in this category yet</p>
@@ -787,12 +801,14 @@
                     return;
                 }
 
-                grid.innerHTML = _filteredMemories.map((item, idx) => {
-                    const aspectClass = CARD_ASPECTS[idx % CARD_ASPECTS.length];
-                    const delayMs = Math.min(idx * 45, 360);
-                    const priorityAttr = idx < 3 ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"';
+                grid.innerHTML = _flt.map(function (item, idx) {
+                    const aspectClass = _ASPECTS[idx % _ASPECTS.length];
+                    const delayMs = Math.min(idx * 35, 280);
+                    const priorityAttr = idx < 3
+                        ? 'fetchpriority="high" loading="eager"'
+                        : (idx < 6 ? 'loading="eager"' : 'loading="lazy"');
                     const thumbSrc = getThumbnailUrl(item.imageUrl);
-                    const iconSvg = CATEGORY_ICONS[item.category] || '';
+                    const iconSvg = _IC[item.category] || '';
 
                     return `
                         <article 
@@ -805,6 +821,7 @@
                             <div class="relative ${aspectClass} w-full overflow-hidden img-skeleton">
                                 <img 
                                     src="${escapeHtml(thumbSrc)}" 
+                                    data-orig-src="${escapeHtml(item.imageUrl)}"
                                     alt="${escapeHtml(item.title)}"
                                     ${priorityAttr}
                                     decoding="async"
@@ -832,28 +849,32 @@
                     `;
                 }).join('');
 
-                // Attach image load/error & card click handlers safely inside closure
-                grid.querySelectorAll('.gallery-thumb-img').forEach(img => {
-                    if (img.complete) {
+                grid.querySelectorAll('.gallery-thumb-img').forEach(function (img) {
+                    const origUrl = img.getAttribute('data-orig-src');
+                    const onReady = function () {
                         img.classList.add('loaded');
-                        img.parentElement?.classList.remove('img-skeleton');
+                        if (img.parentElement) img.parentElement.classList.remove('img-skeleton');
+                        cacheOptimizedThumbnail(img, origUrl);
+                    };
+
+                    if (img.complete && img.naturalWidth > 0) {
+                        onReady();
                     } else {
-                        img.addEventListener('load', () => {
-                            img.classList.add('loaded');
-                            img.parentElement?.classList.remove('img-skeleton');
-                        });
-                        img.addEventListener('error', () => {
+                        img.addEventListener('load', onReady, { once: true });
+                        img.addEventListener('error', function () {
                             img.src = 'https://placehold.co/800x600/EFEBE1/71717A?text=Story+Book+Photo';
                             img.classList.add('loaded');
-                            img.parentElement?.classList.remove('img-skeleton');
+                            if (img.parentElement) img.parentElement.classList.remove('img-skeleton');
                         }, { once: true });
                     }
                 });
 
-                grid.querySelectorAll('.story-card').forEach(card => {
+                preloadAllThumbnailsIdle();
+
+                grid.querySelectorAll('.story-card').forEach(function (card) {
                     const idx = parseInt(card.getAttribute('data-idx'), 10);
-                    card.addEventListener('click', () => openLightbox(idx, card));
-                    card.addEventListener('keydown', (e) => {
+                    card.addEventListener('click', function () { openLightbox(idx, card); });
+                    card.addEventListener('keydown', function (e) {
                         if (e.key === 'Enter' || e.key === ' ') {
                             e.preventDefault();
                             openLightbox(idx, card);
@@ -863,19 +884,19 @@
             }
 
             function preloadNeighborImages(idx) {
-                if (_filteredMemories.length <= 1) return;
-                const prevIdx = (idx - 1 + _filteredMemories.length) % _filteredMemories.length;
-                const nextIdx = (idx + 1) % _filteredMemories.length;
-                [prevIdx, nextIdx].forEach(i => {
+                if (_flt.length <= 1) return;
+                const prevIdx = (idx - 1 + _flt.length) % _flt.length;
+                const nextIdx = (idx + 1) % _flt.length;
+                [prevIdx, nextIdx].forEach(function (i) {
                     const preloadImg = new Image();
-                    preloadImg.src = _filteredMemories[i].imageUrl;
+                    preloadImg.src = _flt[i].imageUrl;
                 });
             }
 
             function openLightbox(idx, triggerEl) {
-                if (!_filteredMemories[idx]) return;
-                _lastFocusedElement = triggerEl || document.activeElement;
-                _currentLightboxIndex = idx;
+                if (!_flt[idx]) return;
+                _lastFocus = triggerEl || document.activeElement;
+                _lbIdx = idx;
 
                 const lightbox = document.getElementById('lightbox');
                 lightbox.classList.remove('hidden');
@@ -884,11 +905,11 @@
                 renderLightboxContent(idx, 'none');
 
                 const closeBtn = document.getElementById('lb-close-btn');
-                if (closeBtn) setTimeout(() => closeBtn.focus(), 20);
+                if (closeBtn) setTimeout(function () { closeBtn.focus(); }, 20);
             }
 
             function renderLightboxContent(idx, direction) {
-                const item = _filteredMemories[idx];
+                const item = _flt[idx];
                 if (!item) return;
 
                 const imgEl = document.getElementById('lb-image');
@@ -916,18 +937,18 @@
                 imgEl.alt = item.title;
 
                 document.getElementById('lb-date').textContent = item.date;
-                document.getElementById('lb-category-pill').innerHTML = `${CATEGORY_ICONS[item.category] || ''} ${escapeHtml(item.category)}`;
+                document.getElementById('lb-category-pill').innerHTML = `${_IC[item.category] || ''} ${escapeHtml(item.category)}`;
                 document.getElementById('lb-title').textContent = item.title;
                 document.getElementById('lb-description').textContent = item.description;
-                document.getElementById('lb-counter').textContent = `${idx + 1} / ${_filteredMemories.length}`;
+                document.getElementById('lb-counter').textContent = `${idx + 1} / ${_flt.length}`;
 
                 preloadNeighborImages(idx);
             }
 
             function navigateLightbox(step) {
-                if (_filteredMemories.length <= 1) return;
-                _currentLightboxIndex = (_currentLightboxIndex + step + _filteredMemories.length) % _filteredMemories.length;
-                renderLightboxContent(_currentLightboxIndex, step > 0 ? 'next' : 'prev');
+                if (_flt.length <= 1) return;
+                _lbIdx = (_lbIdx + step + _flt.length) % _flt.length;
+                renderLightboxContent(_lbIdx, step > 0 ? 'next' : 'prev');
             }
 
             function closeLightbox() {
@@ -935,40 +956,40 @@
                 if (!lightbox || lightbox.classList.contains('hidden')) return;
                 lightbox.classList.add('hidden');
                 document.body.style.overflow = '';
-                if (_lastFocusedElement && typeof _lastFocusedElement.focus === 'function') {
-                    _lastFocusedElement.focus();
+                if (_lastFocus && typeof _lastFocus.focus === 'function') {
+                    _lastFocus.focus();
                 }
             }
 
             function bindAlbumEvents() {
-                document.querySelectorAll('#category-bar .cat-pill').forEach(pill => {
-                    pill.addEventListener('click', () => filterCategory(pill.getAttribute('data-cat')));
+                document.querySelectorAll('#category-bar .cat-pill').forEach(function (pill) {
+                    pill.addEventListener('click', function () { filterCategory(pill.getAttribute('data-cat')); });
                 });
 
                 const lightbox = document.getElementById('lightbox');
                 const lbCard = document.getElementById('lb-card-container');
                 document.getElementById('lb-close-btn')?.addEventListener('click', closeLightbox);
-                document.getElementById('lb-prev-btn')?.addEventListener('click', () => navigateLightbox(-1));
-                document.getElementById('lb-next-btn')?.addEventListener('click', () => navigateLightbox(1));
+                document.getElementById('lb-prev-btn')?.addEventListener('click', function () { navigateLightbox(-1); });
+                document.getElementById('lb-next-btn')?.addEventListener('click', function () { navigateLightbox(1); });
 
-                lbCard?.addEventListener('click', (e) => e.stopPropagation());
-                lightbox?.addEventListener('click', (e) => {
+                lbCard?.addEventListener('click', function (e) { e.stopPropagation(); });
+                lightbox?.addEventListener('click', function (e) {
                     if (e.target === lightbox) closeLightbox();
                 });
 
-                lbCard?.addEventListener('touchstart', (e) => {
-                    _touchStartX = e.changedTouches[0].screenX;
+                lbCard?.addEventListener('touchstart', function (e) {
+                    _tx0 = e.changedTouches[0].screenX;
                 }, { passive: true });
 
-                lbCard?.addEventListener('touchend', (e) => {
-                    _touchEndX = e.changedTouches[0].screenX;
-                    const deltaX = _touchEndX - _touchStartX;
+                lbCard?.addEventListener('touchend', function (e) {
+                    _tx1 = e.changedTouches[0].screenX;
+                    const deltaX = _tx1 - _tx0;
                     if (Math.abs(deltaX) > 45) {
                         navigateLightbox(deltaX < 0 ? 1 : -1);
                     }
                 }, { passive: true });
 
-                document.addEventListener('keydown', (e) => {
+                document.addEventListener('keydown', function (e) {
                     if (!lightbox || lightbox.classList.contains('hidden')) return;
                     if (e.key === 'Escape') {
                         e.preventDefault();
@@ -995,21 +1016,20 @@
                 });
             }
 
-            // ================= SECURITY GATE INITIALIZATION =================
-            function startLockoutCountdown(seconds) {
+            function _startCooldown(seconds) {
                 const errorEl = document.getElementById('password-error');
                 const submitBtn = document.querySelector('#password-form button[type="submit"]');
                 const inputEl = document.getElementById('album-password-input');
 
-                _lockoutUntil = Date.now() + seconds * 1000;
+                _lockUntil = Date.now() + seconds * 1000;
                 if (submitBtn) submitBtn.disabled = true;
                 if (inputEl) inputEl.disabled = true;
 
-                clearInterval(_lockoutTimerInterval);
-                _lockoutTimerInterval = setInterval(() => {
-                    const remaining = Math.ceil((_lockoutUntil - Date.now()) / 1000);
+                clearInterval(_lockInt);
+                _lockInt = setInterval(function () {
+                    const remaining = Math.ceil((_lockUntil - Date.now()) / 1000);
                     if (remaining <= 0) {
-                        clearInterval(_lockoutTimerInterval);
+                        clearInterval(_lockInt);
                         errorEl.classList.add('hidden');
                         if (submitBtn) submitBtn.disabled = false;
                         if (inputEl) {
@@ -1023,11 +1043,10 @@
                 }, 250);
             }
 
-            function revealUnlockedAlbum() {
-                _isUnlocked = true;
-                if (_domGuardObserver) {
-                    _domGuardObserver.disconnect();
-                }
+            function _releaseGate() {
+                _open = true;
+                if (_obs) _obs.disconnect();
+                if (_geoInt) clearInterval(_geoInt);
 
                 mountProtectedAlbumDOM();
 
@@ -1035,56 +1054,74 @@
                 if (!gate) return;
                 document.body.style.overflow = '';
                 gate.classList.add('opacity-0', 'pointer-events-none');
-                setTimeout(() => {
+                setTimeout(function () {
                     gate.remove();
                 }, 300);
             }
 
-            async function initGate() {
+            async function _boot() {
                 const loadingEl = document.getElementById('gate-loading');
                 const cardEl = document.getElementById('gate-card');
                 const inputEl = document.getElementById('album-password-input');
                 const formEl = document.getElementById('password-form');
-                const toggleBtn = formEl?.querySelector('button[type="button"]');
+                const toggleBtn = document.getElementById('toggle-pass-vis');
+                const eyeIcon = document.getElementById('eye-icon');
 
-                // Seal archive inside private closure and wipe global reference immediately
-                const _k = ['secure', 'story', '6769', 'book'].join('');
-                _sealedVault = await sealData(_SEED_ARCHIVE, _k);
-                _SEED_ARCHIVE.length = 0;
+                _startGuard();
 
-                // Start MutationObserver anti-tamper guard immediately
-                startAntiTamperGuard();
-
-                let requireLock = false;
-                try {
-                    const response = await fetch(`${LOCK_TXT_PATH}?t=${Date.now()}`, { cache: 'no-store' });
-                    if (response.ok) {
-                        const text = (await response.text()).trim().toLowerCase();
-                        requireLock = (text === 'yes');
-                    }
-                } catch (err) {
-                    requireLock = false;
+                const _kb = new Uint8Array(_P0.length);
+                for (let i = 0; i < _P0.length; i++) {
+                    _kb[i] = _P0[i] ^ ((i * 29 + 73) & 0xff);
                 }
+                const _ks = _td.decode(_kb);
+                _kb.fill(0);
 
-                if (requireLock) {
+                const _unpacked = _unpack();
+                _D0.length = 0;
+
+                const _chk = (async function () {
+                    try {
+                        const r = await _f0(`${_PATH}?t=${Date.now()}`, { cache: 'no-store' });
+                        if (r.ok) {
+                            const t = (await r.text()).trim().toLowerCase();
+                            return t === 'yes';
+                        }
+                    } catch (_) {}
+                    return false;
+                })();
+
+                const [reqLock, sealed] = await Promise.all([
+                    _chk,
+                    _sl(_unpacked, _ks)
+                ]);
+                _v2 = sealed;
+
+                if (reqLock) {
+                    _unpacked.length = 0;
                     document.body.style.overflow = 'hidden';
                     loadingEl.classList.add('hidden');
                     cardEl.classList.remove('hidden');
-                    setTimeout(() => inputEl && inputEl.focus(), 50);
+                    setTimeout(function () { if (inputEl) inputEl.focus(); }, 50);
                 } else {
-                    _memories = await unsealData(_sealedVault, _k);
-                    revealUnlockedAlbum();
+                    _m3 = _unpacked.slice();
+                    _unpacked.length = 0;
+                    _releaseGate();
                 }
 
-                toggleBtn?.addEventListener('click', () => {
-                    if (inputEl) {
-                        inputEl.type = inputEl.type === 'password' ? 'text' : 'password';
+                toggleBtn?.addEventListener('click', function () {
+                    if (!inputEl) return;
+                    const show = inputEl.type === 'password';
+                    inputEl.type = show ? 'text' : 'password';
+                    if (eyeIcon) {
+                        eyeIcon.innerHTML = show
+                            ? '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/>'
+                            : '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>';
                     }
                 });
 
-                formEl?.addEventListener('submit', async (e) => {
+                formEl?.addEventListener('submit', async function (e) {
                     e.preventDefault();
-                    if (Date.now() < _lockoutUntil || !_sealedVault) return;
+                    if (Date.now() < _lockUntil || !_v2) return;
 
                     const errorEl = document.getElementById('password-error');
                     const submitBtn = formEl.querySelector('button[type="submit"]');
@@ -1097,37 +1134,40 @@
                     }
 
                     try {
-                        const decrypted = await unsealData(_sealedVault, candidate);
-                        _memories = decrypted;
-                        _failedAttempts = 0;
+                        const dec = await _us(_v2, candidate);
+                        _m3 = dec;
+                        _fails = 0;
                         errorEl.classList.add('hidden');
-                        inputEl.value = '';
-                        revealUnlockedAlbum();
-                    } catch (err) {
-                        _failedAttempts++;
+                        try {
+                            if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) {
+                                await navigator.credentials.store(new window.PasswordCredential(formEl));
+                            }
+                        } catch (_) {}
+                        _releaseGate();
+                    } catch (_) {
+                        _fails++;
                         errorEl.textContent = 'Incorrect password. Please try again.';
                         errorEl.classList.remove('hidden');
                         cardEl.classList.remove('animate-shake');
                         void cardEl.offsetWidth;
                         cardEl.classList.add('animate-shake');
                         inputEl.value = '';
+                        inputEl.focus();
 
-                        if (submitBtn) {
+                        if (_fails >= 3) {
+                            const waitSec = Math.min(10 * (_fails - 2), 60);
+                            _startCooldown(waitSec);
+                        }
+                    } finally {
+                        if (submitBtn && Date.now() >= _lockUntil) {
                             submitBtn.disabled = false;
                             submitBtn.textContent = 'Unlock Album';
-                        }
-
-                        if (_failedAttempts >= 3) {
-                            const cooldownSec = Math.min(30, (_failedAttempts - 2) * 10);
-                            startLockoutCountdown(cooldownSec);
-                        } else {
-                            inputEl.focus();
                         }
                     }
                 });
             }
 
-            window.addEventListener('DOMContentLoaded', initGate);
+            _boot();
         })();
     </script>
 </body>

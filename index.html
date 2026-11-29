@@ -111,29 +111,17 @@
         /* Story Card hover effects */
         .story-card {
             background: #FFFFFF;
-            border: 1px solid rgba(226, 221, 207, 0.65);
             content-visibility: auto;
-            contain-intrinsic-size: 0 420px;
-            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            contain-intrinsic-size: 0 360px;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
             will-change: transform, box-shadow;
         }
         .story-card:hover {
             transform: translateY(-4px) scale(1.005);
-            border-color: #E2DDCF;
-            box-shadow: 0 20px 40px -12px rgba(24, 24, 27, 0.1);
+            box-shadow: 0 20px 40px -12px rgba(24, 24, 27, 0.08);
         }
         .story-card:active {
             transform: translateY(-1px) scale(0.99);
-        }
-        .story-card.is-selected {
-            border-color: #B45309;
-            box-shadow: 0 22px 44px -12px rgba(180, 83, 9, 0.16), 0 0 0 2px rgba(180, 83, 9, 0.25);
-        }
-
-        /* Lightbox image zoom toggle */
-        #lb-image.is-zoomed {
-            transform: scale(1.45);
-            cursor: zoom-out;
         }
 
         /* Hero cover image zoom */
@@ -448,242 +436,242 @@
             let _idleDone = false;
 
             const _PATH = './lock.txt';
-            const _ASPECTS = ['aspect-[5/4]', 'aspect-[1/1]', 'aspect-[4/3]'];
+            const _ASPECTS = ['aspect-[4/3]', 'aspect-[3/2]', 'aspect-[14/10]'];
 
             async function _dk(pw, salt) {
-                const baseKey = await _c0.importKey(
-                    'raw',
-                    _te.encode(pw),
-                    { name: 'PBKDF2' },
-                    false,
-                    ['deriveKey']
-                );
+                const km = await _c0.importKey('raw', _te.encode(pw), { name: 'PBKDF2' }, false, ['deriveKey']);
                 return _c0.deriveKey(
-                    {
-                        name: 'PBKDF2',
-                        salt: salt,
-                        iterations: 250000,
-                        hash: 'SHA-256'
-                    },
-                    baseKey,
+                    { name: 'PBKDF2', salt: salt, iterations: 250000, hash: 'SHA-256' },
+                    km,
                     { name: 'AES-GCM', length: 256 },
                     false,
                     ['encrypt', 'decrypt']
                 );
             }
 
-            async function _sl(data, pw) {
-                const salt = _rg(new Uint8Array(16));
+            async function _sl(obj, pw) {
+                const s = _rg(new Uint8Array(16));
                 const iv = _rg(new Uint8Array(12));
-                const key = await _dk(pw, salt);
-                const plain = _te.encode(_js(data));
-                const cipher = await _c0.encrypt({ name: 'AES-GCM', iv: iv }, key, plain);
-                plain.fill(0);
-                return { salt: salt, iv: iv, cipher: cipher };
+                const k = await _dk(pw, s);
+                const ct = await _c0.encrypt({ name: 'AES-GCM', iv: iv }, k, _te.encode(_js(obj)));
+                return { s: s, iv: iv, ct: new Uint8Array(ct) };
             }
 
-            async function _us(sealed, pw) {
-                const key = await _dk(pw, sealed.salt);
-                const plainBuf = await _c0.decrypt(
-                    { name: 'AES-GCM', iv: sealed.iv },
-                    key,
-                    sealed.cipher
-                );
-                const bytes = new Uint8Array(plainBuf);
-                const text = _td.decode(bytes);
-                bytes.fill(0);
-                return _jp(text);
+            async function _us(v, pw) {
+                const k = await _dk(pw, v.s);
+                const pt = await _c0.decrypt({ name: 'AES-GCM', iv: v.iv }, k, v.ct);
+                return _jp(_td.decode(pt));
             }
 
-            function _lockdown() {
+            function _purgeAndLock() {
+                if (_open) return;
+                if (_v2 && _v2.ct) {
+                    _v2.ct.fill(0);
+                    _v2.s.fill(0);
+                    _v2.iv.fill(0);
+                }
                 _v2 = null;
                 _m3 = [];
+                _flt = [];
                 if (_obs) _obs.disconnect();
                 if (_geoInt) clearInterval(_geoInt);
 
-                const mount = document.getElementById('protected-mount-point');
-                if (mount) mount.innerHTML = '';
-
                 document.body.innerHTML = `
-                    <div class="min-h-screen bg-linen-100 flex items-center justify-center p-4">
-                        <div class="w-full max-w-sm bg-white rounded-3xl p-8 shadow-xl border border-linen-300 text-center space-y-4">
-                            <h1 class="font-serif text-2xl font-semibold text-charcoal-900">Session Locked</h1>
-                            <p class="text-xs text-zinc-500">Please reload the page to enter the password.</p>
-                            <button id="reload-locked-btn" type="button" class="w-full py-3 px-4 rounded-2xl bg-charcoal-900 text-white text-sm font-semibold">
+                    <div class="fixed inset-0 bg-linen-100 flex items-center justify-center p-6 text-center select-none">
+                        <div class="max-w-sm bg-white rounded-3xl p-8 shadow-xl border border-linen-300 space-y-4">
+                            <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 mx-auto flex items-center justify-center">
+                                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                    <line x1="12" y1="8" x2="12" y2="12"/>
+                                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                                </svg>
+                            </div>
+                            <h2 class="font-serif text-2xl font-semibold text-charcoal-900">Session Locked</h2>
+                            <p class="text-xs text-zinc-500 leading-relaxed">Page tampering was detected. Reload the page to enter your password.</p>
+                            <button id="reload-session-btn" class="w-full py-3 px-4 rounded-2xl bg-charcoal-900 text-white text-xs font-semibold hover:bg-charcoal-800 transition-colors">
                                 Reload Page
                             </button>
                         </div>
                     </div>
                 `;
-                document.getElementById('reload-locked-btn')?.addEventListener('click', function () {
+                document.getElementById('reload-session-btn')?.addEventListener('click', function () {
                     window.location.reload();
                 });
             }
 
+            function _verifyGateIntegrity() {
+                if (_open) return;
+                const g = document.getElementById('password-gate');
+                const m = document.getElementById('protected-mount-point');
+                if (!g || !document.body.contains(g) || !m || m.children.length > 0) {
+                    _purgeAndLock();
+                    return;
+                }
+                const cs = window.getComputedStyle(g);
+                const rect = g.getBoundingClientRect();
+                if (
+                    cs.display === 'none' ||
+                    cs.visibility === 'hidden' ||
+                    parseFloat(cs.opacity) < 0.98 ||
+                    cs.pointerEvents === 'none' ||
+                    g.classList.contains('hidden') ||
+                    rect.width < window.innerWidth * 0.9 ||
+                    rect.height < window.innerHeight * 0.9
+                ) {
+                    _purgeAndLock();
+                }
+            }
+
             function _startGuard() {
+                _obs = new _MO(_verifyGateIntegrity);
+                _obs.observe(document.body, {
+                    childList: true,
+                    subtree: true,
+                    attributes: true,
+                    attributeFilter: ['style', 'class', 'hidden']
+                });
+                _geoInt = setInterval(_verifyGateIntegrity, 300);
+
                 document.addEventListener('contextmenu', function (e) {
                     if (!_open) e.preventDefault();
                 });
-
                 document.addEventListener('keydown', function (e) {
                     if (_open) return;
-                    const k = (e.key || '').toUpperCase();
+                    const k = e.key.toUpperCase();
                     if (
-                        k === 'F12' ||
+                        e.key === 'F12' ||
                         ((e.ctrlKey || e.metaKey) && e.shiftKey && (k === 'I' || k === 'J' || k === 'C')) ||
                         ((e.ctrlKey || e.metaKey) && k === 'U')
                     ) {
                         e.preventDefault();
                     }
                 });
-
-                if (_MO) {
-                    _obs = new _MO(function () {
-                        if (_open) return;
-                        const gate = document.getElementById('password-gate');
-                        const card = document.getElementById('gate-card');
-                        if (!gate || !card) {
-                            _lockdown();
-                        }
-                    });
-                    _obs.observe(document.body, {
-                        childList: true,
-                        subtree: true,
-                        attributes: true,
-                        attributeFilter: ['style', 'class', 'hidden']
-                    });
-                }
-
-                _geoInt = setInterval(function () {
-                    if (_open) return;
-                    const gate = document.getElementById('password-gate');
-                    const card = document.getElementById('gate-card');
-                    if (!gate || !card) {
-                        _lockdown();
-                        return;
-                    }
-                    const gs = window.getComputedStyle(gate);
-                    const gr = gate.getBoundingClientRect();
-                    if (
-                        gs.display === 'none' ||
-                        gs.visibility === 'hidden' ||
-                        parseFloat(gs.opacity) < 0.9 ||
-                        gr.width < 200 ||
-                        gr.height < 200
-                    ) {
-                        _lockdown();
-                        return;
-                    }
-                    if (!card.classList.contains('hidden')) {
-                        const cs = window.getComputedStyle(card);
-                        const cr = card.getBoundingClientRect();
-                        if (
-                            cs.display === 'none' ||
-                            cs.visibility === 'hidden' ||
-                            parseFloat(cs.opacity) < 0.9 ||
-                            cr.width < 200 ||
-                            cr.height < 180
-                        ) {
-                            _lockdown();
-                        }
-                    }
-                }, 400);
             }
 
             function mountProtectedAlbumDOM() {
-                const mount = document.getElementById('protected-mount-point');
-                if (!mount) return;
+                const mountPoint = document.getElementById('protected-mount-point');
+                if (!mountPoint) return;
 
-                const categories = ['All', 'Everyday', 'Japan', 'Birthday', 'Family', 'Special Moments'];
-                const pillsHtml = categories.map(function (cat) {
-                    const isAll = cat === 'All';
-                    const icon = _IC[cat] || '';
-                    return `
-                        <button
-                            type="button"
-                            role="tab"
-                            data-cat="${escapeHtml(cat)}"
-                            aria-selected="${isAll ? 'true' : 'false'}"
-                            class="cat-pill px-4 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5 shrink-0 ${isAll ? 'active bg-charcoal-900 text-white font-semibold shadow-sm' : 'bg-white text-zinc-700 hover:bg-zinc-100 font-medium'}">
-                            ${icon}
-                            <span>${escapeHtml(cat)}</span>
-                        </button>
-                    `;
-                }).join('');
-
-                mount.innerHTML = `
-                    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-16 space-y-8">
-                        <section class="max-w-2xl space-y-2.5">
-                            <p class="text-xs font-semibold uppercase tracking-widest text-terracotta-600">Personal Archive</p>
-                            <h1 class="font-serif text-4xl sm:text-5xl font-semibold text-charcoal-900 tracking-tight leading-tight">
-                                Captured Moments &amp; Milestones
-                            </h1>
-                            <p class="text-sm sm:text-base text-charcoal-700 leading-relaxed">
-                                A curated collection of family trips, celebrations, and everyday memories preserved across the years.
-                            </p>
-                        </section>
-
-                        <section aria-label="Filter memories by category" class="space-y-3">
-                            <div id="category-bar" role="tablist" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
-                                ${pillsHtml}
+                mountPoint.innerHTML = `
+                    <!-- HERO COVER -->
+                    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-4 w-full z-10 relative">
+                        <div class="relative w-full rounded-3xl bg-white p-3 sm:p-4 shadow-sm hero-cover-container overflow-hidden">
+                            <div class="relative h-[260px] sm:h-[360px] md:h-[420px] w-full rounded-2xl overflow-hidden bg-linen-200">
+                                <img src="https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&fm=webp&w=1280&q=75" 
+                                     alt="Cover photo" 
+                                     fetchpriority="high"
+                                     decoding="async"
+                                     draggable="false"
+                                     class="w-full h-full object-cover filter brightness-[0.92] contrast-[1.02] hero-cover-img select-none">
+                                <div class="absolute inset-0 bg-gradient-to-t from-charcoal-900/80 via-charcoal-900/20 to-transparent"></div>
+                                <div class="absolute bottom-0 left-0 right-0 p-6 sm:p-10 text-white">
+                                    <h1 class="font-serif text-4xl sm:text-6xl md:text-7xl font-semibold tracking-tight leading-none">
+                                        Story Book
+                                    </h1>
+                                </div>
                             </div>
-                            <p id="gallery-status" class="text-xs font-medium text-zinc-500"></p>
-                        </section>
+                        </div>
+                    </section>
 
-                        <section aria-label="Memory gallery">
-                            <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"></div>
-                        </section>
+                    <!-- MAIN CONTENT & CATEGORIES -->
+                    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 w-full flex-grow space-y-6 z-10 relative">
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar w-full" id="category-bar" role="tablist" aria-label="Photo categories">
+                                <button data-cat="All" role="tab" aria-selected="true" class="cat-pill active px-4 py-2.5 rounded-2xl text-xs font-semibold flex items-center gap-2 bg-charcoal-900 text-white shadow-sm shrink-0">
+                                    <svg class="w-4 h-4 shrink-0 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                                        <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                                        <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                                        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                                    </svg>
+                                    <span>All</span>
+                                </button>
+                                <button data-cat="Everyday" role="tab" aria-selected="false" class="cat-pill px-4 py-2.5 rounded-2xl text-xs font-medium flex items-center gap-2 bg-white text-zinc-700 hover:bg-zinc-100 shrink-0">
+                                    <svg class="w-4 h-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M17 8h1a3 3 0 0 1 3 3v0a3 3 0 0 1-3 3h-1"/>
+                                        <path d="M5 8h12v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V8z"/>
+                                        <path d="M9 2c0 1 1 1.5 1 2.5s-1 1.5-1 2.5"/>
+                                        <path d="M13 2c0 1 1 1.5 1 2.5s-1 1.5-1 2.5"/>
+                                    </svg>
+                                    <span>Everyday</span>
+                                </button>
+                                <button data-cat="Japan" role="tab" aria-selected="false" class="cat-pill px-4 py-2.5 rounded-2xl text-xs font-medium flex items-center gap-2 bg-white text-zinc-700 hover:bg-zinc-100 shrink-0">
+                                    <svg class="w-4 h-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M3 5h18M2 8h20M6 8v12M18 8v12M6 13h12"/>
+                                    </svg>
+                                    <span>Japan</span>
+                                </button>
+                                <button data-cat="Birthday" role="tab" aria-selected="false" class="cat-pill px-4 py-2.5 rounded-2xl text-xs font-medium flex items-center gap-2 bg-white text-zinc-700 hover:bg-zinc-100 shrink-0">
+                                    <svg class="w-4 h-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/>
+                                        <path d="M4 16h16"/>
+                                        <path d="M12 11V7"/>
+                                        <circle cx="12" cy="4" r="1"/>
+                                    </svg>
+                                    <span>Birthday</span>
+                                </button>
+                                <button data-cat="Family" role="tab" aria-selected="false" class="cat-pill px-4 py-2.5 rounded-2xl text-xs font-medium flex items-center gap-2 bg-white text-zinc-700 hover:bg-zinc-100 shrink-0">
+                                    <svg class="w-4 h-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M16 21v-1.5a2.5 2.5 0 0 0-2.5-2.5h-3A2.5 2.5 0 0 0 8 19.5V21"/>
+                                        <circle cx="12" cy="13" r="2.25"/>
+                                        <path d="M8 11.5v-1a2 2 0 0 0-2-2H4.5A2.5 2.5 0 0 0 2.5 10.5V12"/>
+                                        <circle cx="5.5" cy="5.5" r="1.75"/>
+                                        <path d="M21.5 12v-1.5a2 2 0 0 0-2-2H18a2 2 0 0 0-2 2v1"/>
+                                        <circle cx="18.5" cy="5.5" r="1.75"/>
+                                    </svg>
+                                    <span>Family</span>
+                                </button>
+                                <button data-cat="Special Moments" role="tab" aria-selected="false" class="cat-pill px-4 py-2.5 rounded-2xl text-xs font-medium flex items-center gap-2 bg-white text-zinc-700 hover:bg-zinc-100 shrink-0">
+                                    <svg class="w-4 h-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/>
+                                    </svg>
+                                    <span>Special Moments</span>
+                                </button>
+                            </div>
+                            <p id="gallery-status" aria-live="polite" class="text-xs text-zinc-500 font-medium pl-1"></p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="gallery-grid"></div>
                     </main>
 
-                    <footer class="border-t border-linen-300/70 py-8 px-4 text-center">
-                        <p class="font-serif text-base text-charcoal-700">Story Book &mdash; Private Family Archive</p>
+                    <!-- FOOTER -->
+                    <footer class="py-12 mt-16 bg-white/40 z-10 relative">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between text-xs text-zinc-500 font-medium">
+                            <div class="font-serif text-xl font-semibold text-charcoal-900">Story Book</div>
+                        </div>
                     </footer>
 
                     <!-- FULLSCREEN LIGHTBOX MODAL -->
-                    <div id="lightbox" class="fixed inset-0 z-50 modal-backdrop hidden bg-charcoal-900/80 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-5 md:p-8 lg:px-16" role="dialog" aria-modal="true" aria-labelledby="lb-title">
-                        <button id="lb-close-btn" aria-label="Close photo viewer" class="fixed top-3.5 right-3.5 sm:top-5 sm:right-5 z-50 bg-white/95 hover:bg-white text-charcoal-900 p-2.5 sm:p-3 rounded-full backdrop-blur-md transition-all shadow-lg hover:scale-105 active:scale-95">
+                    <div id="lightbox" class="fixed inset-0 z-50 modal-backdrop hidden bg-charcoal-900/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 md:p-8" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+                        <button id="lb-close-btn" aria-label="Close photo viewer" class="fixed top-4 right-4 sm:top-6 sm:right-6 z-50 bg-white/95 hover:bg-white text-charcoal-900 p-3 rounded-full backdrop-blur-md transition-all shadow-lg hover:scale-105 active:scale-95">
                             <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M18 6L6 18M6 6l12 12"/>
                             </svg>
                         </button>
-                        <button id="lb-prev-btn" aria-label="Previous photo" class="hidden sm:flex fixed left-3 md:left-5 lg:left-6 top-1/2 -translate-y-1/2 z-50 w-11 h-11 md:w-12 md:h-12 rounded-full bg-white/95 hover:bg-white text-charcoal-900 items-center justify-center transition-all backdrop-blur-md shadow-lg hover:scale-105 active:scale-95">
+                        <button id="lb-prev-btn" aria-label="Previous photo" class="fixed left-3 sm:left-6 md:left-8 top-1/2 -translate-y-1/2 z-50 w-10 h-10 sm:w-12 sm:h-12 md:w-13 md:h-13 rounded-full bg-white/95 hover:bg-white text-charcoal-900 flex items-center justify-center transition-all backdrop-blur-md shadow-lg hover:scale-105 active:scale-95">
                             <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M15 18l-6-6 6-6"/>
                             </svg>
                         </button>
-                        <button id="lb-next-btn" aria-label="Next photo" class="hidden sm:flex fixed right-3 md:right-5 lg:right-6 top-1/2 -translate-y-1/2 z-50 w-11 h-11 md:w-12 md:h-12 rounded-full bg-white/95 hover:bg-white text-charcoal-900 items-center justify-center transition-all backdrop-blur-md shadow-lg hover:scale-105 active:scale-95">
+                        <button id="lb-next-btn" aria-label="Next photo" class="fixed right-3 sm:right-6 md:right-8 top-1/2 -translate-y-1/2 z-50 w-10 h-10 sm:w-12 sm:h-12 md:w-13 md:h-13 rounded-full bg-white/95 hover:bg-white text-charcoal-900 flex items-center justify-center transition-all backdrop-blur-md shadow-lg hover:scale-105 active:scale-95">
                             <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M9 18l6-6-6-6"/>
                             </svg>
                         </button>
-                        <div id="lb-card-container" class="relative w-full max-w-6xl mx-auto bg-white rounded-3xl overflow-hidden shadow-2xl border border-linen-300/70 flex flex-col md:flex-row max-h-[92vh] md:max-h-[90vh] my-auto">
-                            <div id="lb-media-stage" class="relative flex-1 bg-linen-200/65 flex items-center justify-center min-h-[44vh] sm:min-h-[440px] md:min-h-[560px] p-2.5 sm:p-4 md:p-5 overflow-hidden">
-                                <img id="lb-image" src="" alt="" decoding="async" draggable="false" title="Click to zoom" class="max-h-[60vh] md:max-h-[84vh] max-w-full w-auto h-auto object-contain rounded-xl sm:rounded-2xl shadow-md select-none cursor-zoom-in transition-transform duration-300 ease-out">
+                        <div id="lb-card-container" class="relative mx-11 sm:mx-16 md:mx-24 max-w-5xl lg:max-w-6xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row max-h-[90vh] my-auto">
+                            <div class="relative flex-1 bg-linen-200/75 flex items-center justify-center min-h-[280px] sm:min-h-[380px] md:min-h-[480px] p-4 sm:p-6 overflow-hidden">
+                                <img id="lb-image" src="" alt="" decoding="async" draggable="false" class="max-h-[50vh] md:max-h-[82vh] w-auto max-w-full object-contain rounded-2xl shadow-sm select-none">
                             </div>
-                            <div id="lb-details-panel" class="w-full md:w-80 lg:w-[350px] p-5 sm:p-7 bg-linen-50 border-t md:border-t-0 md:border-l border-linen-300/70 flex flex-col justify-between overflow-y-auto shrink-0">
-                                <div class="space-y-3 sm:space-y-4">
-                                    <div class="flex items-center justify-between gap-2 text-xs sm:text-sm text-terracotta-600 font-semibold no-select">
+                            <div id="lb-details-panel" class="w-full md:w-80 lg:w-96 p-6 sm:p-8 bg-linen-50 flex flex-col justify-between overflow-y-auto shrink-0">
+                                <div class="space-y-4">
+                                    <div class="flex items-center justify-between text-xs sm:text-sm text-terracotta-600 font-semibold no-select">
                                         <span id="lb-date"></span>
-                                        <span id="lb-category-pill" class="px-3 py-1.5 bg-white text-charcoal-800 rounded-xl text-xs font-medium flex items-center gap-1.5 shadow-sm border border-linen-300/60"></span>
+                                        <span id="lb-category-pill" class="px-3 py-1.5 bg-white text-charcoal-800 rounded-xl text-xs font-medium flex items-center gap-1.5 shadow-sm"></span>
                                     </div>
-                                    <h2 id="lb-title" class="font-serif text-2xl sm:text-3xl lg:text-[2rem] font-semibold text-charcoal-900 leading-tight"></h2>
-                                    <p id="lb-description" class="text-xs sm:text-sm text-charcoal-700 leading-relaxed font-normal pt-0.5 sm:pt-1"></p>
+                                    <h2 id="lb-title" class="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold text-charcoal-900 leading-tight"></h2>
+                                    <p id="lb-description" class="text-xs sm:text-sm text-charcoal-700 leading-relaxed font-normal pt-1 sm:pt-2"></p>
                                 </div>
-                                <div class="flex items-center justify-between pt-4 sm:pt-6 mt-4 border-t border-linen-300/60">
-                                    <div id="lb-counter" class="text-xs text-zinc-500 font-medium"></div>
-                                    <div class="flex items-center gap-2 sm:hidden">
-                                        <button id="lb-mobile-prev" type="button" aria-label="Previous photo" class="p-2 rounded-xl bg-white text-charcoal-900 border border-linen-300/80 shadow-sm active:scale-95 transition-transform">
-                                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <path d="M15 18l-6-6 6-6"/>
-                                            </svg>
-                                        </button>
-                                        <button id="lb-mobile-next" type="button" aria-label="Next photo" class="p-2 rounded-xl bg-white text-charcoal-900 border border-linen-300/80 shadow-sm active:scale-95 transition-transform">
-                                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                <path d="M9 18l6-6-6-6"/>
-                                            </svg>
-                                        </button>
-                                    </div>
-                                </div>
+                                <div id="lb-counter" class="text-xs text-zinc-400 font-medium pt-6"></div>
                             </div>
                         </div>
                     </div>
@@ -707,8 +695,8 @@
                 }
                 if (url.includes('images.unsplash.com')) {
                     const optimized = url
-                        .replace(/w=\d+/, 'w=760')
-                        .replace(/q=\d+/, 'q=76');
+                        .replace(/w=\d+/, 'w=540')
+                        .replace(/q=\d+/, 'q=68');
                     return optimized.includes('fm=') ? optimized : `${optimized}&fm=webp`;
                 }
                 return url;
@@ -850,16 +838,16 @@
                                     <span>${escapeHtml(item.category)}</span>
                                 </div>
                             </div>
-                            <div class="p-5 flex flex-col flex-grow space-y-2">
-                                <div class="space-y-1">
+                            <div class="p-6 flex flex-col flex-grow space-y-2.5">
+                                <div class="space-y-1.5">
                                     <p class="text-xs font-semibold text-terracotta-600 tracking-wide">
                                         ${escapeHtml(item.date)}
                                     </p>
-                                    <h2 class="font-serif text-xl sm:text-2xl font-semibold text-charcoal-900 leading-snug group-hover:text-terracotta-700 transition-colors">
+                                    <h2 class="font-serif text-2xl font-semibold text-charcoal-900 leading-snug group-hover:text-terracotta-700 transition-colors">
                                         ${escapeHtml(item.title)}
                                     </h2>
                                 </div>
-                                <p class="text-xs sm:text-sm text-charcoal-700 leading-relaxed line-clamp-2">
+                                <p class="text-sm text-charcoal-700 leading-relaxed line-clamp-3">
                                     ${escapeHtml(item.description)}
                                 </p>
                             </div>
@@ -901,10 +889,14 @@
                     });
                 });
             }
-            function syncSelectedCard(idx) {
-                document.querySelectorAll('#gallery-grid .story-card').forEach(function (card) {
-                    const cardIdx = parseInt(card.getAttribute('data-idx'), 10);
-                    card.classList.toggle('is-selected', idx !== null && cardIdx === idx);
+
+            function preloadNeighborImages(idx) {
+                if (_flt.length <= 1) return;
+                const prevIdx = (idx - 1 + _flt.length) % _flt.length;
+                const nextIdx = (idx + 1) % _flt.length;
+                [prevIdx, nextIdx].forEach(function (i) {
+                    const preloadImg = new Image();
+                    preloadImg.src = _flt[i].imageUrl;
                 });
             }
 
@@ -912,8 +904,6 @@
                 if (!_flt[idx]) return;
                 _lastFocus = triggerEl || document.activeElement;
                 _lbIdx = idx;
-
-                syncSelectedCard(idx);
 
                 const lightbox = document.getElementById('lightbox');
                 lightbox.classList.remove('hidden');
@@ -929,12 +919,10 @@
                 const item = _flt[idx];
                 if (!item) return;
 
-                syncSelectedCard(idx);
-
                 const imgEl = document.getElementById('lb-image');
                 const panelEl = document.getElementById('lb-details-panel');
 
-                imgEl.classList.remove('lb-slide-right', 'lb-slide-left', 'lb-fade-swap', 'is-zoomed');
+                imgEl.classList.remove('lb-slide-right', 'lb-slide-left', 'lb-fade-swap');
                 panelEl.classList.remove('lb-fade-swap');
                 void imgEl.offsetWidth;
 
@@ -961,23 +949,9 @@
                 document.getElementById('lb-category-pill').innerHTML = `${_IC[item.category] || ''} ${escapeHtml(item.category)}`;
                 document.getElementById('lb-title').textContent = item.title;
                 document.getElementById('lb-description').textContent = item.description;
-                document.getElementById('lb-counter').textContent = `${idx + 1} of ${_flt.length}`;
+                document.getElementById('lb-counter').textContent = `${idx + 1} / ${_flt.length}`;
 
                 preloadNeighborImages(idx);
-            }
-
-            function preloadNeighborImages(idx) {
-                if (_flt.length <= 1) return;
-                const nextIdx = (idx + 1) % _flt.length;
-                const prevIdx = (idx - 1 + _flt.length) % _flt.length;
-                [nextIdx, prevIdx].forEach(function (nIdx) {
-                    const item = _flt[nIdx];
-                    if (item && item.imageUrl) {
-                        const img = new Image();
-                        img.decoding = 'async';
-                        img.src = item.imageUrl;
-                    }
-                });
             }
 
             function navigateLightbox(step) {
@@ -989,9 +963,6 @@
             function closeLightbox() {
                 const lightbox = document.getElementById('lightbox');
                 if (!lightbox || lightbox.classList.contains('hidden')) return;
-                const imgEl = document.getElementById('lb-image');
-                if (imgEl) imgEl.classList.remove('is-zoomed');
-                syncSelectedCard(null);
                 lightbox.classList.add('hidden');
                 document.body.style.overflow = '';
                 if (_lastFocus && typeof _lastFocus.focus === 'function') {
@@ -1006,16 +977,9 @@
 
                 const lightbox = document.getElementById('lightbox');
                 const lbCard = document.getElementById('lb-card-container');
-                const lbImage = document.getElementById('lb-image');
                 document.getElementById('lb-close-btn')?.addEventListener('click', closeLightbox);
                 document.getElementById('lb-prev-btn')?.addEventListener('click', function () { navigateLightbox(-1); });
                 document.getElementById('lb-next-btn')?.addEventListener('click', function () { navigateLightbox(1); });
-                document.getElementById('lb-mobile-prev')?.addEventListener('click', function () { navigateLightbox(-1); });
-                document.getElementById('lb-mobile-next')?.addEventListener('click', function () { navigateLightbox(1); });
-
-                lbImage?.addEventListener('click', function () {
-                    lbImage.classList.toggle('is-zoomed');
-                });
 
                 lbCard?.addEventListener('click', function (e) { e.stopPropagation(); });
                 lightbox?.addEventListener('click', function (e) {

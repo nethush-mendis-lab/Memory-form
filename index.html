@@ -2,7 +2,7 @@
 <html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Story Book</title>
     
     <!-- Google Fonts & Domain Preconnects -->
@@ -52,13 +52,29 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
         body {
             background: radial-gradient(circle at 50% 0%, #FAF8F5 0%, #F4F0E6 50%, #EFEBE1 100%);
             background-attachment: fixed;
             color: #18181B;
         }
 
-        /* Warm Custom Selection Highlight - Replaces pitch black background boxes */
+        /* Smooth mobile scrolling & safe-area ergonomics on phones */
+        @media (max-width: 767px) {
+            body {
+                background-attachment: scroll;
+            }
+        }
+
+        html.is-mobile body {
+            background-attachment: scroll;
+        }
+
+        /* Warm Custom Selection Highlight */
         ::selection {
             background-color: #E6E0D3;
             color: #1C1917;
@@ -145,12 +161,13 @@
             transform: translateY(0) scale(0.97);
         }
 
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
         .no-scrollbar {
             -ms-overflow-style: none;
             scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
         }
 
         /* Staggered Cascade Entrance Animation */
@@ -278,7 +295,7 @@
         </div>
 
         <!-- Password entry card (shown when lock.txt says "yes") -->
-        <div id="gate-card" class="hidden w-full max-w-sm bg-white rounded-3xl p-7 sm:p-8 shadow-xl border border-linen-300 text-center space-y-6">
+        <div id="gate-card" class="hidden w-full max-w-sm bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-linen-300 text-center space-y-5 sm:space-y-6">
             <div class="space-y-2">
                 <div class="w-12 h-12 rounded-2xl bg-linen-100 text-charcoal-900 mx-auto flex items-center justify-center shadow-sm">
                     <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -309,7 +326,7 @@
                             type="password" 
                             autocomplete="current-password"
                             placeholder="Enter password..." 
-                            class="w-full px-4 py-3 pr-11 rounded-2xl bg-linen-100 text-charcoal-900 placeholder-zinc-400 text-sm font-medium border border-linen-300 focus:border-linen-400 focus:ring-2 focus:ring-linen-300/70 focus:bg-white transition-all"
+                            class="w-full px-4 py-3 pr-11 rounded-2xl bg-linen-100 text-charcoal-900 placeholder-zinc-400 text-base md:text-sm font-medium border border-linen-300 focus:border-linen-400 focus:ring-2 focus:ring-linen-300/70 focus:bg-white transition-all"
                             required>
                         <button 
                             type="button" 
@@ -336,15 +353,15 @@
 
     <!-- ================= NAVIGATION HEADER ================= -->
     <header class="bg-linen-100/80 sticky top-0 z-30 backdrop-blur-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-charcoal-900 shadow-sm shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-14 md:h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2.5 md:gap-3">
+                <div class="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-white flex items-center justify-center text-charcoal-900 shadow-sm shrink-0">
+                    <svg class="w-4 h-4 md:w-5 md:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
                         <path d="M6.5 6H20"/>
                     </svg>
                 </div>
-                <span class="font-serif text-2xl font-semibold text-charcoal-900 tracking-tight leading-none">Story Book</span>
+                <span class="font-serif text-xl md:text-2xl font-semibold text-charcoal-900 tracking-tight leading-none">Story Book</span>
             </div>
         </div>
     </header>
@@ -365,6 +382,19 @@
                     }
                 });
             } catch (_) {}
+
+            /* Automatic phone vs laptop detection */
+            let _isMobileDevice = false;
+            function _detectPhoneMode() {
+                const w = window.innerWidth || document.documentElement.clientWidth || 1024;
+                const uaMobile = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
+                const nextState = w < 768 || (uaMobile && w < 860);
+                const changed = nextState !== _isMobileDevice;
+                _isMobileDevice = nextState;
+                document.documentElement.classList.toggle('is-mobile', _isMobileDevice);
+                return changed;
+            }
+            _detectPhoneMode();
 
             const _f0 = window.fetch.bind(window);
             const _c0 = window.crypto.subtle;
@@ -554,9 +584,9 @@
 
                 mountPoint.innerHTML = `
                     <!-- HERO COVER -->
-                    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-4 w-full z-10 relative">
-                        <div class="relative w-full rounded-3xl bg-white p-3 sm:p-4 shadow-sm hero-cover-container overflow-hidden">
-                            <div class="relative h-[260px] sm:h-[360px] md:h-[420px] w-full rounded-2xl overflow-hidden bg-linen-200">
+                    <section class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-3 md:pt-6 pb-3 md:pb-4 w-full z-10 relative">
+                        <div class="relative w-full rounded-2xl md:rounded-3xl bg-white p-2.5 sm:p-4 shadow-sm hero-cover-container overflow-hidden">
+                            <div class="relative h-[210px] min-[390px]:h-[245px] sm:h-[360px] md:h-[420px] w-full rounded-xl md:rounded-2xl overflow-hidden bg-linen-200">
                                 <img src="https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&fm=webp&w=1100&q=72" 
                                      alt="Cover photo" 
                                      fetchpriority="high"
@@ -564,8 +594,8 @@
                                      draggable="false"
                                      class="w-full h-full object-cover filter brightness-[0.92] contrast-[1.02] hero-cover-img select-none">
                                 <div class="absolute inset-0 bg-gradient-to-t from-charcoal-900/80 via-charcoal-900/20 to-transparent"></div>
-                                <div class="absolute bottom-0 left-0 right-0 p-6 sm:p-10 text-white">
-                                    <h1 class="font-serif text-4xl sm:text-6xl md:text-7xl font-semibold tracking-tight leading-none">
+                                <div class="absolute bottom-0 left-0 right-0 p-4 sm:p-10 text-white">
+                                    <h1 class="font-serif text-3xl min-[390px]:text-4xl sm:text-6xl md:text-7xl font-semibold tracking-tight leading-none">
                                         Story Book
                                     </h1>
                                 </div>
@@ -574,10 +604,10 @@
                     </section>
 
                     <!-- MAIN CONTENT & CATEGORIES -->
-                    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 w-full flex-grow space-y-6 z-10 relative">
-                        <div class="space-y-3">
+                    <main class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-3 md:py-4 w-full flex-grow space-y-4 md:space-y-6 z-10 relative">
+                        <div class="space-y-2.5 md:space-y-3">
                             <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar w-full" id="category-bar" role="tablist" aria-label="Photo categories">
-                                <button data-cat="All" role="tab" aria-selected="true" class="cat-pill active px-4 py-2.5 rounded-2xl text-xs font-semibold flex items-center gap-2 bg-charcoal-900 text-white shadow-sm shrink-0">
+                                <button data-cat="All" role="tab" aria-selected="true" class="cat-pill active px-3.5 py-2 md:px-4 md:py-2.5 rounded-2xl text-xs font-semibold flex items-center gap-2 bg-charcoal-900 text-white shadow-sm shrink-0 whitespace-nowrap">
                                     <svg class="w-4 h-4 shrink-0 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <rect x="3" y="3" width="7" height="7" rx="1.5"/>
                                         <rect x="14" y="3" width="7" height="7" rx="1.5"/>
@@ -586,7 +616,7 @@
                                     </svg>
                                     <span>All</span>
                                 </button>
-                                <button data-cat="Everyday" role="tab" aria-selected="false" class="cat-pill px-4 py-2.5 rounded-2xl text-xs font-medium flex items-center gap-2 bg-white text-zinc-700 hover:bg-zinc-100 shrink-0">
+                                <button data-cat="Everyday" role="tab" aria-selected="false" class="cat-pill px-3.5 py-2 md:px-4 md:py-2.5 rounded-2xl text-xs font-medium flex items-center gap-2 bg-white text-zinc-700 hover:bg-zinc-100 shrink-0 whitespace-nowrap">
                                     <svg class="w-4 h-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M17 8h1a3 3 0 0 1 3 3v0a3 3 0 0 1-3 3h-1"/>
                                         <path d="M5 8h12v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V8z"/>
@@ -595,13 +625,13 @@
                                     </svg>
                                     <span>Everyday</span>
                                 </button>
-                                <button data-cat="Japan" role="tab" aria-selected="false" class="cat-pill px-4 py-2.5 rounded-2xl text-xs font-medium flex items-center gap-2 bg-white text-zinc-700 hover:bg-zinc-100 shrink-0">
+                                <button data-cat="Japan" role="tab" aria-selected="false" class="cat-pill px-3.5 py-2 md:px-4 md:py-2.5 rounded-2xl text-xs font-medium flex items-center gap-2 bg-white text-zinc-700 hover:bg-zinc-100 shrink-0 whitespace-nowrap">
                                     <svg class="w-4 h-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M3 5h18M2 8h20M6 8v12M18 8v12M6 13h12"/>
                                     </svg>
                                     <span>Japan</span>
                                 </button>
-                                <button data-cat="Birthday" role="tab" aria-selected="false" class="cat-pill px-4 py-2.5 rounded-2xl text-xs font-medium flex items-center gap-2 bg-white text-zinc-700 hover:bg-zinc-100 shrink-0">
+                                <button data-cat="Birthday" role="tab" aria-selected="false" class="cat-pill px-3.5 py-2 md:px-4 md:py-2.5 rounded-2xl text-xs font-medium flex items-center gap-2 bg-white text-zinc-700 hover:bg-zinc-100 shrink-0 whitespace-nowrap">
                                     <svg class="w-4 h-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/>
                                         <path d="M4 16h16"/>
@@ -610,7 +640,7 @@
                                     </svg>
                                     <span>Birthday</span>
                                 </button>
-                                <button data-cat="Family" role="tab" aria-selected="false" class="cat-pill px-4 py-2.5 rounded-2xl text-xs font-medium flex items-center gap-2 bg-white text-zinc-700 hover:bg-zinc-100 shrink-0">
+                                <button data-cat="Family" role="tab" aria-selected="false" class="cat-pill px-3.5 py-2 md:px-4 md:py-2.5 rounded-2xl text-xs font-medium flex items-center gap-2 bg-white text-zinc-700 hover:bg-zinc-100 shrink-0 whitespace-nowrap">
                                     <svg class="w-4 h-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M16 21v-1.5a2.5 2.5 0 0 0-2.5-2.5h-3A2.5 2.5 0 0 0 8 19.5V21"/>
                                         <circle cx="12" cy="13" r="2.25"/>
@@ -621,7 +651,7 @@
                                     </svg>
                                     <span>Family</span>
                                 </button>
-                                <button data-cat="Special Moments" role="tab" aria-selected="false" class="cat-pill px-4 py-2.5 rounded-2xl text-xs font-medium flex items-center gap-2 bg-white text-zinc-700 hover:bg-zinc-100 shrink-0">
+                                <button data-cat="Special Moments" role="tab" aria-selected="false" class="cat-pill px-3.5 py-2 md:px-4 md:py-2.5 rounded-2xl text-xs font-medium flex items-center gap-2 bg-white text-zinc-700 hover:bg-zinc-100 shrink-0 whitespace-nowrap">
                                     <svg class="w-4 h-4 shrink-0 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/>
                                     </svg>
@@ -631,47 +661,68 @@
                             <p id="gallery-status" aria-live="polite" class="text-xs text-zinc-500 font-medium pl-1"></p>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="gallery-grid"></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6" id="gallery-grid"></div>
                     </main>
 
                     <!-- FOOTER -->
-                    <footer class="py-12 mt-16 bg-white/40 z-10 relative">
-                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between text-xs text-zinc-500 font-medium">
-                            <div class="font-serif text-xl font-semibold text-charcoal-900">Story Book</div>
+                    <footer class="py-8 md:py-12 mt-10 md:mt-16 bg-white/40 z-10 relative">
+                        <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 flex items-center justify-between text-xs text-zinc-500 font-medium">
+                            <div class="font-serif text-lg md:text-xl font-semibold text-charcoal-900">Story Book</div>
                         </div>
                     </footer>
 
-                    <!-- FULLSCREEN LIGHTBOX MODAL -->
-                    <div id="lightbox" class="fixed inset-0 z-50 modal-backdrop hidden bg-charcoal-900/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 md:p-8" role="dialog" aria-modal="true" aria-labelledby="lb-title">
-                        <button id="lb-close-btn" aria-label="Close photo viewer" class="fixed top-4 right-4 sm:top-6 sm:right-6 z-50 bg-white/95 hover:bg-white text-charcoal-900 p-3 rounded-full backdrop-blur-md transition-all shadow-lg hover:scale-105 active:scale-95">
-                            <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <!-- FULLSCREEN LIGHTBOX MODAL (Un-squished full-width on phone, identical side-by-side on laptop) -->
+                    <div id="lightbox" class="fixed inset-0 z-50 modal-backdrop hidden bg-charcoal-900/80 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-5 md:p-8" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+                        <button id="lb-close-btn" aria-label="Close photo viewer" class="fixed top-3 right-3 sm:top-5 sm:right-5 md:top-6 md:right-6 z-50 bg-white/95 hover:bg-white text-charcoal-900 p-2.5 md:p-3 rounded-full backdrop-blur-md transition-all shadow-lg hover:scale-105 active:scale-95">
+                            <svg class="w-5 h-5 md:w-6 md:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M18 6L6 18M6 6l12 12"/>
                             </svg>
                         </button>
-                        <button id="lb-prev-btn" aria-label="Previous photo" class="fixed left-3 sm:left-6 md:left-8 top-1/2 -translate-y-1/2 z-50 w-10 h-10 sm:w-12 sm:h-12 md:w-13 md:h-13 rounded-full bg-white/95 hover:bg-white text-charcoal-900 flex items-center justify-center transition-all backdrop-blur-md shadow-lg hover:scale-105 active:scale-95">
-                            <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <!-- Desktop side arrows (hidden on phone so they never squish the card) -->
+                        <button id="lb-prev-btn" aria-label="Previous photo" class="hidden md:flex fixed md:left-8 top-1/2 -translate-y-1/2 z-50 w-12 h-12 rounded-full bg-white/95 hover:bg-white text-charcoal-900 items-center justify-center transition-all backdrop-blur-md shadow-lg hover:scale-105 active:scale-95">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M15 18l-6-6 6-6"/>
                             </svg>
                         </button>
-                        <button id="lb-next-btn" aria-label="Next photo" class="fixed right-3 sm:right-6 md:right-8 top-1/2 -translate-y-1/2 z-50 w-10 h-10 sm:w-12 sm:h-12 md:w-13 md:h-13 rounded-full bg-white/95 hover:bg-white text-charcoal-900 flex items-center justify-center transition-all backdrop-blur-md shadow-lg hover:scale-105 active:scale-95">
-                            <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <button id="lb-next-btn" aria-label="Next photo" class="hidden md:flex fixed md:right-8 top-1/2 -translate-y-1/2 z-50 w-12 h-12 rounded-full bg-white/95 hover:bg-white text-charcoal-900 items-center justify-center transition-all backdrop-blur-md shadow-lg hover:scale-105 active:scale-95">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M9 18l6-6-6-6"/>
                             </svg>
                         </button>
-                        <div id="lb-card-container" class="relative mx-11 sm:mx-16 md:mx-24 max-w-5xl lg:max-w-6xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row max-h-[90vh] my-auto">
-                            <div class="relative flex-1 bg-linen-200/75 flex items-center justify-center min-h-[280px] sm:min-h-[380px] md:min-h-[480px] p-4 sm:p-6 overflow-hidden">
-                                <img id="lb-image" src="" alt="" decoding="async" draggable="false" class="max-h-[50vh] md:max-h-[82vh] w-auto max-w-full object-contain rounded-2xl shadow-sm select-none">
+
+                        <div id="lb-card-container" class="relative mx-0 sm:mx-4 md:mx-24 max-w-5xl lg:max-w-6xl w-full bg-white rounded-2xl md:rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row max-h-[92dvh] md:max-h-[90vh] my-auto">
+                            <div class="relative flex-1 bg-linen-200/75 flex items-center justify-center min-h-[210px] sm:min-h-[340px] md:min-h-[480px] p-2.5 sm:p-4 md:p-6 overflow-hidden">
+                                <img id="lb-image" src="" alt="" decoding="async" draggable="false" class="max-h-[48dvh] sm:max-h-[54dvh] md:max-h-[82vh] w-auto max-w-full object-contain rounded-xl md:rounded-2xl shadow-sm select-none">
                             </div>
-                            <div id="lb-details-panel" class="w-full md:w-80 lg:w-96 p-6 sm:p-8 bg-linen-50 flex flex-col justify-between overflow-y-auto shrink-0">
-                                <div class="space-y-4">
-                                    <div class="flex items-center justify-between text-xs sm:text-sm text-terracotta-600 font-semibold no-select">
-                                        <span id="lb-date"></span>
-                                        <span id="lb-category-pill" class="px-3 py-1.5 bg-white text-charcoal-800 rounded-xl text-xs font-medium flex items-center gap-1.5 shadow-sm"></span>
+                            <div id="lb-details-panel" class="w-full md:w-80 lg:w-96 p-4 sm:p-6 md:p-8 bg-linen-50 flex flex-col justify-between overflow-y-auto shrink-0">
+                                <div class="space-y-2.5 md:space-y-4">
+                                    <div class="flex items-center justify-between gap-2 text-xs md:text-sm text-terracotta-600 font-semibold no-select">
+                                        <span id="lb-date" class="truncate"></span>
+                                        <span id="lb-category-pill" class="px-2.5 py-1 md:px-3 md:py-1.5 bg-white text-charcoal-800 rounded-xl text-xs font-medium flex items-center gap-1.5 shadow-sm shrink-0"></span>
                                     </div>
-                                    <h2 id="lb-title" class="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold text-charcoal-900 leading-tight"></h2>
-                                    <p id="lb-description" class="text-xs sm:text-sm text-charcoal-700 leading-relaxed font-normal pt-1 sm:pt-2"></p>
+                                    <h2 id="lb-title" class="font-serif text-xl sm:text-2xl md:text-3xl lg:text-4xl font-semibold text-charcoal-900 leading-tight"></h2>
+                                    <p id="lb-description" class="text-[13px] md:text-sm text-charcoal-700 leading-relaxed font-normal pt-0.5 md:pt-2"></p>
                                 </div>
-                                <div id="lb-counter" class="text-xs text-zinc-400 font-medium pt-6"></div>
+
+                                <!-- Desktop Counter (exact laptop UI) -->
+                                <div id="lb-counter" class="hidden md:block text-xs text-zinc-400 font-medium pt-6"></div>
+
+                                <!-- Phone Thumb-Friendly Prev / Counter / Next Bar -->
+                                <div class="flex md:hidden items-center justify-between gap-3 pt-3 mt-3 border-t border-linen-200 no-select">
+                                    <button id="lb-mobile-prev-btn" type="button" aria-label="Previous photo" class="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-charcoal-900 text-xs font-semibold shadow-sm active:scale-95 transition-transform">
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M15 18l-6-6 6-6"/>
+                                        </svg>
+                                        <span>Prev</span>
+                                    </button>
+                                    <span id="lb-mobile-counter" class="text-xs text-zinc-500 font-semibold"></span>
+                                    <button id="lb-mobile-next-btn" type="button" aria-label="Next photo" class="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-charcoal-900 text-xs font-semibold shadow-sm active:scale-95 transition-transform">
+                                        <span>Next</span>
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M9 18l6-6-6-6"/>
+                                        </svg>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -834,16 +885,16 @@
 
                 if (_flt.length === 0) {
                     grid.innerHTML = `
-                        <div class="col-span-full py-16 px-6 text-center bg-white rounded-3xl shadow-sm">
-                            <p class="font-serif text-2xl text-charcoal-900 mb-2">No photographs in this category yet</p>
-                            <p class="text-sm text-zinc-500">Select another category above to explore more memories.</p>
+                        <div class="col-span-full py-12 md:py-16 px-5 md:px-6 text-center bg-white rounded-2xl md:rounded-3xl shadow-sm">
+                            <p class="font-serif text-xl md:text-2xl text-charcoal-900 mb-2">No photographs in this category yet</p>
+                            <p class="text-xs md:text-sm text-zinc-500">Select another category above to explore more memories.</p>
                         </div>
                     `;
                     return;
                 }
 
                 grid.innerHTML = _flt.map(function (item, idx) {
-                    const aspectClass = _ASPECTS[idx % _ASPECTS.length];
+                    const aspectClass = _isMobileDevice ? 'aspect-[4/3]' : _ASPECTS[idx % _ASPECTS.length];
                     const delayMs = Math.min(idx * 25, 220);
                     const priorityAttr = idx < 6
                         ? 'fetchpriority="high" loading="eager"'
@@ -859,7 +910,7 @@
                             data-idx="${idx}"
                             aria-label="Open memory: ${escapeHtml(item.title)}"
                             style="animation-delay: ${delayMs}ms;"
-                            class="story-card animate-stagger-card rounded-3xl overflow-hidden shadow-sm cursor-pointer flex flex-col group no-select">
+                            class="story-card animate-stagger-card rounded-2xl md:rounded-3xl overflow-hidden shadow-sm cursor-pointer flex flex-col group no-select">
                             <div class="relative ${aspectClass} w-full overflow-hidden img-skeleton">
                                 <img 
                                     src="${escapeHtml(thumbSrc)}" 
@@ -869,21 +920,21 @@
                                     ${decodeAttr}
                                     draggable="false"
                                     class="gallery-thumb-img w-full h-full object-cover object-center img-fade-in transition-transform duration-500 ease-out group-hover:scale-[1.03] select-none">
-                                <div class="absolute top-3.5 right-3.5 px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-sm text-charcoal-800 text-xs font-medium flex items-center gap-1.5 shadow-sm">
+                                <div class="absolute top-2.5 right-2.5 md:top-3.5 md:right-3.5 px-2.5 py-1 md:px-3 md:py-1.5 rounded-xl bg-white/95 backdrop-blur-sm text-charcoal-800 text-[11px] md:text-xs font-medium flex items-center gap-1.5 shadow-sm">
                                     ${iconSvg}
                                     <span>${escapeHtml(item.category)}</span>
                                 </div>
                             </div>
-                            <div class="p-6 flex flex-col flex-grow space-y-2.5">
-                                <div class="space-y-1.5">
+                            <div class="p-4 sm:p-6 flex flex-col flex-grow space-y-1.5 md:space-y-2.5">
+                                <div class="space-y-1 md:space-y-1.5">
                                     <p class="text-xs font-semibold text-terracotta-600 tracking-wide">
                                         ${escapeHtml(item.date)}
                                     </p>
-                                    <h2 class="font-serif text-2xl font-semibold text-charcoal-900 leading-snug group-hover:text-terracotta-700 transition-colors">
+                                    <h2 class="font-serif text-xl sm:text-2xl font-semibold text-charcoal-900 leading-snug group-hover:text-terracotta-700 transition-colors">
                                         ${escapeHtml(item.title)}
                                     </h2>
                                 </div>
-                                <p class="text-sm text-charcoal-700 leading-relaxed line-clamp-3">
+                                <p class="text-[13px] sm:text-sm text-charcoal-700 leading-relaxed line-clamp-3">
                                     ${escapeHtml(item.description)}
                                 </p>
                             </div>
@@ -991,11 +1042,15 @@
 
                 if (panelEl) panelEl.scrollTop = 0;
 
+                const countText = `${idx + 1} / ${_flt.length}`;
                 document.getElementById('lb-date').textContent = item.date;
                 document.getElementById('lb-category-pill').innerHTML = `${_IC[item.category] || ''} ${escapeHtml(item.category)}`;
                 document.getElementById('lb-title').textContent = item.title;
                 document.getElementById('lb-description').textContent = item.description;
-                document.getElementById('lb-counter').textContent = `${idx + 1} / ${_flt.length}`;
+                document.getElementById('lb-counter').textContent = countText;
+
+                const mobileCounter = document.getElementById('lb-mobile-counter');
+                if (mobileCounter) mobileCounter.textContent = countText;
 
                 preloadNeighborImages(idx);
             }
@@ -1026,6 +1081,8 @@
                 document.getElementById('lb-close-btn')?.addEventListener('click', closeLightbox);
                 document.getElementById('lb-prev-btn')?.addEventListener('click', function () { navigateLightbox(-1); });
                 document.getElementById('lb-next-btn')?.addEventListener('click', function () { navigateLightbox(1); });
+                document.getElementById('lb-mobile-prev-btn')?.addEventListener('click', function () { navigateLightbox(-1); });
+                document.getElementById('lb-mobile-next-btn')?.addEventListener('click', function () { navigateLightbox(1); });
 
                 lbCard?.addEventListener('click', function (e) { e.stopPropagation(); });
                 lightbox?.addEventListener('click', function (e) {
@@ -1069,6 +1126,16 @@
                         }
                     }
                 });
+
+                let _resizeTimer = null;
+                window.addEventListener('resize', function () {
+                    clearTimeout(_resizeTimer);
+                    _resizeTimer = setTimeout(function () {
+                        if (_detectPhoneMode() && _open) {
+                            renderGallery();
+                        }
+                    }, 120);
+                }, { passive: true });
             }
 
             function _startCooldown(seconds) {

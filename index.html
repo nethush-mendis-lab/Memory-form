@@ -10,6 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://images.unsplash.com">
     <link rel="dns-prefetch" href="https://images.unsplash.com">
+    <link rel="preload" as="image" href="https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&fm=webp&w=1100&q=72" fetchpriority="high">
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
     <!-- Tailwind CSS CDN -->
@@ -111,8 +112,6 @@
         /* Story Card hover effects */
         .story-card {
             background: #FFFFFF;
-            content-visibility: auto;
-            contain-intrinsic-size: 0 360px;
             transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
             will-change: transform, box-shadow;
         }
@@ -224,7 +223,7 @@
         /* Image Lazy Load Fade-In */
         .img-fade-in {
             opacity: 0;
-            transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: opacity 0.14s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .img-fade-in.loaded {
             opacity: 1;
@@ -396,7 +395,7 @@
                 ['8-mem', 'nrobweN a sa apdnarG htiW', '2102 hcraM', 'stnemoM laicepS', '.nrob saw I retfa thgir em gnidloh apdnarg yM', 'GPJ.7D75C3B205CE-2318-60E4-723D-B956207B/segami'],
                 ['9-mem', 'sdneirF yM htiw cinciP a gnivaH', '5202 ,82 enuJ', 'yadyrevE', '.sdneirf ym htiw ynapmoc doog dna ,shgual ,doof gnirahs sroodtuo noonretfa ynnus a gnidnepS', 'GPJ.655EC8957D8B-071B-2B94-151A-33D3ACC9/segami'],
                 ['01-mem', 'ecnartnE evaC ecI awusuraN', '6202 rebmetpeS', 'napaJ', '.edisni sriats eht nwod gnidaeh erofeb evaC ecI awusuraN eht fo ecnartne eht edistuo thgir gnidnatS', 'GPJ.8B048347479E-93DA-AEA4-3C8A-C9FC80AF/segami'],
-                ['11-mem', "pihswolleF lacideM s'daD rof renniD ot gnioG", '6202 ,2 yaM', 'ylimaF', '.rehtegot elbat rennid eht dnuora pihswollef lacidem sih gniveihca daD etarbelec ot tuo gnioG', 'GPJ.B892-D4BD-6CC8-CFEA-AC94-60A4-7FD83769/segami'],
+                ['11-mem', "pihswolleF lacideM s'daD rof renniD ot gnioG", '6202 ,2 yaM', 'ylimaF', '.rehtegot elbat rennid eht dnuora pihswollef lacidem sih gniveihca daD etarbelec ot tuo gnioG', 'GPJ.B892D4BD6CC8-CFEA-AC94-60A4-7FD83769/segami'],
                 ['21-mem', 'thgiN noitaudarG 6 raeY', '4202 rebmeceD', 'stnemoM laicepS', '.rebmemer ot thgin a no sdneirf htiw loohcs yramirp fo dne eht gnitarbeleC', 'GPJ.79C09456FF7E-AADB-C754-D765-0EAA52BA/segami']
             ];
 
@@ -433,7 +432,8 @@
             let _obs = null;
             let _geoInt = null;
             const _tCache = new Map();
-            let _idleDone = false;
+            const _inFlight = new Map();
+            let _warmStarted = false;
 
             const _PATH = './lock.txt';
             const _ASPECTS = ['aspect-[4/3]', 'aspect-[3/2]', 'aspect-[14/10]'];
@@ -557,10 +557,10 @@
                     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-4 w-full z-10 relative">
                         <div class="relative w-full rounded-3xl bg-white p-3 sm:p-4 shadow-sm hero-cover-container overflow-hidden">
                             <div class="relative h-[260px] sm:h-[360px] md:h-[420px] w-full rounded-2xl overflow-hidden bg-linen-200">
-                                <img src="https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&fm=webp&w=1280&q=75" 
+                                <img src="https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&fm=webp&w=1100&q=72" 
                                      alt="Cover photo" 
                                      fetchpriority="high"
-                                     decoding="async"
+                                     decoding="sync"
                                      draggable="false"
                                      class="w-full h-full object-cover filter brightness-[0.92] contrast-[1.02] hero-cover-img select-none">
                                 <div class="absolute inset-0 bg-gradient-to-t from-charcoal-900/80 via-charcoal-900/20 to-transparent"></div>
@@ -702,52 +702,87 @@
                 return url;
             }
 
-            function cacheOptimizedThumbnail(imgEl, originalUrl) {
-                if (!originalUrl || originalUrl.startsWith('http') || _tCache.has(originalUrl)) return;
-                if (!imgEl.naturalWidth || imgEl.naturalWidth <= 800) return;
+            async function _buildFastThumbnail(url) {
+                if (!url || _tCache.has(url)) return _tCache.get(url) || url;
+                if (_inFlight.has(url)) return _inFlight.get(url);
 
-                try {
-                    const maxW = 720;
-                    const scale = maxW / imgEl.naturalWidth;
-                    const targetW = Math.round(imgEl.naturalWidth * scale);
-                    const targetH = Math.round(imgEl.naturalHeight * scale);
-
-                    const canvas = document.createElement('canvas');
-                    canvas.width = targetW;
-                    canvas.height = targetH;
-                    const ctx = canvas.getContext('2d');
-                    if (!ctx) return;
-
-                    ctx.drawImage(imgEl, 0, 0, targetW, targetH);
-                    canvas.toBlob(function (blob) {
-                        if (blob && !_tCache.has(originalUrl)) {
-                            const blobUrl = URL.createObjectURL(blob);
-                            _tCache.set(originalUrl, blobUrl);
+                const task = (async function () {
+                    try {
+                        if (url.includes('images.unsplash.com')) {
+                            const opt = getThumbnailUrl(url);
+                            const img = new Image();
+                            img.decoding = 'async';
+                            img.src = opt;
+                            if (img.decode) await img.decode();
+                            _tCache.set(url, opt);
+                            return opt;
                         }
-                    }, 'image/webp', 0.78);
-                } catch (_) {}
+
+                        const res = await _f0(url, { cache: 'force-cache' });
+                        if (!res.ok) return url;
+                        const blob = await res.blob();
+
+                        if (typeof window.createImageBitmap === 'function') {
+                            const bmp = await window.createImageBitmap(blob, {
+                                resizeWidth: 680,
+                                resizeQuality: 'medium'
+                            });
+                            const canvas = document.createElement('canvas');
+                            canvas.width = bmp.width;
+                            canvas.height = bmp.height;
+                            const ctx = canvas.getContext('2d', { alpha: false });
+                            if (ctx) {
+                                ctx.drawImage(bmp, 0, 0);
+                                bmp.close();
+                                const thumbBlob = await new Promise(function (resolve) {
+                                    canvas.toBlob(resolve, 'image/webp', 0.76);
+                                });
+                                if (thumbBlob) {
+                                    const blobUrl = URL.createObjectURL(thumbBlob);
+                                    _tCache.set(url, blobUrl);
+                                    return blobUrl;
+                                }
+                            } else {
+                                bmp.close();
+                            }
+                        }
+
+                        const fallbackObjUrl = URL.createObjectURL(blob);
+                        _tCache.set(url, fallbackObjUrl);
+                        return fallbackObjUrl;
+                    } catch (_) {
+                        return url;
+                    } finally {
+                        _inFlight.delete(url);
+                    }
+                })();
+
+                _inFlight.set(url, task);
+                return task;
             }
 
-            function preloadAllThumbnailsIdle() {
-                if (_idleDone || !_m3.length) return;
-                _idleDone = true;
+            function _warmImages(urls) {
+                if (_warmStarted || !urls || !urls.length) return;
+                _warmStarted = true;
 
-                const scheduleIdle = window.requestIdleCallback
-                    ? window.requestIdleCallback.bind(window)
-                    : function (cb) { return setTimeout(cb, 300); };
+                const queue = urls.slice();
+                const workers = Math.min(4, queue.length);
 
-                scheduleIdle(function () {
-                    _m3.forEach(function (item, index) {
-                        setTimeout(function () {
-                            const src = getThumbnailUrl(item.imageUrl);
-                            if (!src || src.startsWith('blob:')) return;
-                            const pre = new Image();
-                            pre.decoding = 'async';
-                            pre.onload = function () { cacheOptimizedThumbnail(pre, item.imageUrl); };
-                            pre.src = src;
-                        }, index * 60);
-                    });
-                });
+                for (let w = 0; w < workers; w++) {
+                    (async function runWorker() {
+                        while (queue.length > 0) {
+                            const nextUrl = queue.shift();
+                            if (!nextUrl) continue;
+                            const thumbUrl = await _buildFastThumbnail(nextUrl);
+                            const liveImgs = document.querySelectorAll('.gallery-thumb-img');
+                            liveImgs.forEach(function (imgEl) {
+                                if (imgEl.getAttribute('data-orig-src') === nextUrl && !imgEl.classList.contains('loaded') && thumbUrl) {
+                                    imgEl.src = thumbUrl;
+                                }
+                            });
+                        }
+                    })();
+                }
             }
 
             function filterCategory(category) {
@@ -809,11 +844,12 @@
 
                 grid.innerHTML = _flt.map(function (item, idx) {
                     const aspectClass = _ASPECTS[idx % _ASPECTS.length];
-                    const delayMs = Math.min(idx * 35, 280);
-                    const priorityAttr = idx < 3
+                    const delayMs = Math.min(idx * 25, 220);
+                    const priorityAttr = idx < 6
                         ? 'fetchpriority="high" loading="eager"'
-                        : (idx < 6 ? 'loading="eager"' : 'loading="lazy"');
+                        : 'loading="eager"';
                     const thumbSrc = getThumbnailUrl(item.imageUrl);
+                    const decodeAttr = thumbSrc.startsWith('blob:') ? 'decoding="sync"' : 'decoding="async"';
                     const iconSvg = _IC[item.category] || '';
 
                     return `
@@ -830,7 +866,7 @@
                                     data-orig-src="${escapeHtml(item.imageUrl)}"
                                     alt="${escapeHtml(item.title)}"
                                     ${priorityAttr}
-                                    decoding="async"
+                                    ${decodeAttr}
                                     draggable="false"
                                     class="gallery-thumb-img w-full h-full object-cover object-center img-fade-in transition-transform duration-500 ease-out group-hover:scale-[1.03] select-none">
                                 <div class="absolute top-3.5 right-3.5 px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-sm text-charcoal-800 text-xs font-medium flex items-center gap-1.5 shadow-sm">
@@ -860,7 +896,6 @@
                     const onReady = function () {
                         img.classList.add('loaded');
                         if (img.parentElement) img.parentElement.classList.remove('img-skeleton');
-                        cacheOptimizedThumbnail(img, origUrl);
                     };
 
                     if (img.complete && img.naturalWidth > 0) {
@@ -873,10 +908,17 @@
                             img.classList.add('loaded');
                             if (img.parentElement) img.parentElement.classList.remove('img-skeleton');
                         }, { once: true });
+                        if (origUrl && !_tCache.has(origUrl)) {
+                            _buildFastThumbnail(origUrl).then(function (fastUrl) {
+                                if (fastUrl && fastUrl !== img.src && !img.classList.contains('loaded')) {
+                                    img.src = fastUrl;
+                                }
+                            });
+                        }
                     }
                 });
 
-                preloadAllThumbnailsIdle();
+                _warmImages(_m3.map(function (item) { return item.imageUrl; }));
 
                 grid.querySelectorAll('.story-card').forEach(function (card) {
                     const idx = parseInt(card.getAttribute('data-idx'), 10);
@@ -896,7 +938,11 @@
                 const nextIdx = (idx + 1) % _flt.length;
                 [prevIdx, nextIdx].forEach(function (i) {
                     const preloadImg = new Image();
+                    preloadImg.decoding = 'async';
                     preloadImg.src = _flt[i].imageUrl;
+                    if (preloadImg.decode) {
+                        preloadImg.decode().catch(_noop);
+                    }
                 });
             }
 
@@ -1086,7 +1132,9 @@
                 _kb.fill(0);
 
                 const _unpacked = _unpack();
+                const _urls = _unpacked.map(function (item) { return item.imageUrl; });
                 _D0.length = 0;
+                _warmImages(_urls);
 
                 const _chk = (async function () {
                     try {
